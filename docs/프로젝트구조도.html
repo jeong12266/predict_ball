@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NextPitch 프로젝트 구조도</title>
+<style>
+:root { --ink: #111711; --body: #405040; --muted: #5f6d61; --line: #cfd8cb; --paper: #f5f6f3;
+  --open: #2f6fb0; --open-bg: #eaf2fa; --safe: #4d7a28; --safe-bg: #eff6e6; --key: #cc2b2b; --todo: #8a6414; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); word-break: keep-all; overflow-wrap: anywhere;
+  font: 16px/1.6 "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; }
+main { max-width: 920px; margin: 0 auto; padding: 28px 16px 56px; }
+h1 { margin: 0 0 6px; font-size: 27px; line-height: 1.35; }
+h2 { margin: 48px 0 6px; font-size: 21px; }
+h3 { margin: 0; font-size: 18px; }
+p { margin: 0; }
+.desc { color: var(--body); }
+code { padding: 1px 6px; border-radius: 4px; background: #e9ede6; font: 13px/1.5 Consolas, "D2Coding", monospace; }
+
+.legend { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 22px 0 28px; padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+.legend h2 { grid-column: 1 / -1; margin: 0; font-size: 16px; }
+.legend div { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; }
+.chip { flex: none; display: grid; place-items: center; width: 38px; height: 30px; border: 2px solid var(--line); border-radius: 6px; background: #fff; font-size: 16px; }
+.chip.key { border-color: var(--key); }
+.chip.open { border-color: var(--open); background: var(--open-bg); }
+.chip.safe { border-color: var(--safe); background: var(--safe-bg); }
+.chip.todo { border: 2px dashed var(--todo); font-size: 11px; }
+
+.zone { padding: 16px; border: 2px solid; border-radius: 16px; }
+.zone.open { border-color: var(--open); background: var(--open-bg); }
+.zone.safe { border-color: var(--safe); background: var(--safe-bg); }
+.zone > .name { margin-bottom: 12px; font-weight: 700; }
+.open > .name { color: #1f558c; } .safe > .name { color: #3a6119; }
+.block { padding: 16px 18px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+.block .does { margin: 4px 0 12px; }
+.block dl { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 6px 10px; margin: 0; font-size: 14px; }
+.block dt { color: var(--muted); } .block dd { margin: 0; }
+.block small { display: block; color: var(--muted); font-size: 13px; }
+.user { max-width: 420px; margin: 0 auto; text-align: center; }
+.todo-box { border: 2px dashed var(--todo); background: #fffaf0; }
+.tag { display: inline-block; margin-left: 6px; padding: 0 8px; border: 1px dashed var(--todo); border-radius: 5px; color: var(--todo); font-size: 13px; font-weight: 700; }
+.side { display: grid; grid-template-columns: minmax(0, 1fr) 148px minmax(0, 240px); align-items: center; }
+.side > :last-child dl { grid-template-columns: minmax(0, 1fr); gap: 0; } .side > :last-child dd { margin-bottom: 8px; }
+
+/* 화살표: 선 위에 오가는 데이터를 적는다 */
+.arrows { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 6px 0; }
+.arrows.one { grid-template-columns: minmax(0, 420px); justify-content: center; }
+.arrow { display: flex; flex-direction: column; align-items: center; text-align: center; font-size: 14px; }
+.arrow::before, .arrow::after { content: ""; width: 2px; flex: 1 0 14px; background: var(--ink); }
+.arrow span { padding: 4px 10px; }
+.arrow i { order: 9; width: 0; height: 0; border: 7px solid transparent; border-top: 10px solid var(--ink); border-bottom: 0; }
+.arrow.up i { order: -1; border-top: 0; border-bottom: 10px solid var(--ink); }
+.arrow.dash::before, .arrow.dash::after { width: 0; background: none; border-left: 2px dashed var(--todo); }
+.arrow.dash i { border-top-color: var(--todo); }
+.flat { display: flex; align-items: center; text-align: center; font-size: 13px; }
+.flat::after { content: ""; flex: 1 0 12px; height: 2px; background: var(--ink); }
+.flat::before { content: ""; order: -1; border: 7px solid transparent; border-right: 10px solid var(--ink); border-left: 0; }
+.flat span { padding: 0 6px; }
+
+ol.steps { margin: 18px 0 0; padding: 0; list-style: none; counter-reset: s; }
+.steps li { position: relative; counter-increment: s; padding: 0 0 22px 56px; }
+.steps li::before { content: counter(s); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--ink); color: #fff; font-weight: 700; }
+.steps li:not(:last-child)::after { content: ""; position: absolute; left: 17px; top: 40px; bottom: 4px; width: 2px; background: var(--line); }
+.steps b { display: block; }
+.where { display: inline-block; margin-top: 6px; padding: 1px 9px; border: 1px solid; border-radius: 6px; font-size: 13px; }
+.where.o { border-color: var(--open); color: #1f558c; background: var(--open-bg); }
+.where.s { border-color: var(--safe); color: #3a6119; background: var(--safe-bg); }
+.prep { max-width: 600px; margin: 18px auto 0; }
+ul.facts { margin: 14px 0 0; padding-left: 22px; } .facts li { margin-bottom: 8px; }
+footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+@media (max-width: 720px) {
+  .side { grid-template-columns: minmax(0, 1fr); }
+  .flat { flex-direction: column; }
+  .flat::after { flex: none; width: 2px; height: 16px; }
+  .flat::before { border: 7px solid transparent; border-bottom: 10px solid var(--ink); border-top: 0; }
+  .flat span { padding: 4px 0; }
+}
+@media (max-width: 520px) {
+  main { padding: 20px 12px 40px; }
+  .legend { grid-template-columns: minmax(0, 1fr); }
+  .zone { padding: 12px; } .block { padding: 14px; }
+  .block dl { grid-template-columns: minmax(0, 1fr); gap: 0; } .block dd { margin-bottom: 8px; }
+  .arrows { gap: 8px; } .arrow { font-size: 13px; } .arrow span { padding: 4px 2px; }
+}
+</style>
+</head>
+<body>
+<main>
+<h1>NextPitch는 이렇게 돌아갑니다</h1>
+<p class="desc">투수와 경기 상황을 고르면, 다음에 던질 구종의 확률을 보여주는 서비스입니다. 지금은 <b>이 컴퓨터 안에서만</b> 열립니다.</p>
+
+<section class="legend" aria-label="범례">
+  <h2>그림 읽는 법</h2>
+  <div><span class="chip key">🔑</span><span><b>비밀 키가 쓰이는 곳</b> (빨간 테두리)<br>이 프로젝트에는 없습니다.</span></div>
+  <div><span class="chip">💰</span><span><b>쓴 만큼 요금이 생길 수 있는 곳</b><br>이 프로젝트에는 없습니다.</span></div>
+  <div><span class="chip open">🌐</span><span><b>브라우저에 공개되는 영역</b><br>화면을 연 사람이 내용을 볼 수 있습니다.</span></div>
+  <div><span class="chip safe">🔒</span><span><b>서버 안쪽 영역</b><br>화면을 연 사람에게 직접 보이지 않습니다.</span></div>
+  <div><span class="chip todo">미확인</span><span><b>점선 박스</b><br>코드만으로는 확인하지 못한 부분입니다.</span></div>
+</section>
+
+<h2 style="margin-top:0">전체 구조</h2>
+<p class="desc" style="margin-bottom:18px">위에서 아래로 요청이 가고, 아래에서 위로 답이 돌아옵니다.</p>
+
+<div class="block user"><h3>👤 사용자</h3><p>브라우저로 <code>http://127.0.0.1:8000</code>을 엽니다.</p></div>
+
+<div class="arrows">
+  <div class="arrow"><span>고른 투수, 타자, 볼카운트,<br>던진 공 기록</span><i></i></div>
+  <div class="arrow up"><span>구종별 확률 막대,<br>선수 사진</span><i></i></div>
+</div>
+
+<section class="zone open">
+  <p class="name">🌐 브라우저에 공개되는 영역</p>
+  <div class="side">
+    <div class="block">
+      <h3>화면 (프론트엔드)</h3>
+      <p class="does">상황을 입력받고 예측 결과를 막대로 그립니다.</p>
+      <dl>
+        <dt>쓰는 기술</dt><dd>HTML, CSS, JavaScript<small>웹 화면의 뼈대, 꾸밈, 움직임을 만드는 기본 언어입니다.</small></dd>
+        <dt>대표 파일</dt><dd><code>static/index.html</code></dd>
+        <dt>이미지</dt><dd><code>static/images/</code><small>선수 사진과 구단 로고입니다.</small></dd>
+      </dl>
+    </div>
+    <div class="flat"><span>글자 모양<br>(글꼴 파일)</span></div>
+    <div class="block">
+      <h3>구글 글꼴 (외부 서비스)</h3>
+      <p class="does">화면에 쓰는 글자 모양을 보내줍니다.</p>
+      <dl><dt>쓰는 기술</dt><dd>Google Fonts<small>연결이 안 되면 컴퓨터에 있는 글꼴로 보입니다.</small></dd>
+      <dt>부르는 곳</dt><dd><code>static/index.html</code></dd></dl>
+    </div>
+  </div>
+</section>
+
+<div class="arrows">
+  <div class="arrow"><span>경기 상황<br><code>/api/predict</code></span><i></i></div>
+  <div class="arrow up"><span>구종 7개의 확률,<br>선수 목록</span><i></i></div>
+</div>
+
+<section class="zone safe">
+  <p class="name">🔒 서버 안쪽 영역</p>
+  <div class="block">
+    <h3>서버 (백엔드)</h3>
+    <p class="does">화면의 요청을 받아 값이 올바른지 확인하고 답을 돌려줍니다.</p>
+    <dl>
+      <dt>쓰는 기술</dt><dd>Python, FastAPI<small>FastAPI는 화면과 서버가 데이터를 주고받는 창구(API)를 만드는 도구입니다.</small></dd>
+      <dt>대표 파일</dt><dd><code>server.py</code></dd>
+    </dl>
+  </div>
+  <div class="arrows">
+    <div class="arrow"><span>확인이 끝난<br>경기 상황</span><i></i></div>
+    <div class="arrow up"><span>구종 7개의<br>확률</span><i></i></div>
+  </div>
+  <div class="block">
+    <h3>예측 계산기</h3>
+    <p class="does">지난 기록과 지금 상황을 합쳐 다음 구종의 확률을 계산합니다.</p>
+    <dl>
+      <dt>쓰는 기술</dt><dd>LightGBM<small>많은 기록에서 규칙을 배워 확률을 계산하는 예측 도구입니다.</small></dd>
+      <dt>대표 파일</dt><dd><code>predictor.py</code>, <code>features.py</code></dd>
+    </dl>
+  </div>
+  <div class="arrows one"><div class="arrow up"><span>지난 투구 기록, 배운 규칙<br>(서버를 켤 때 한 번 읽음)</span><i></i></div></div>
+  <div class="block">
+    <h3>저장된 파일</h3>
+    <p class="does">예측에 필요한 기록과 규칙을 보관합니다. 데이터베이스 프로그램 없이 파일로만 저장합니다.</p>
+    <dl>
+      <dt>투구 기록</dt><dd><code>data/processed/pitches.parquet</code><small>2023~2026년 투구 882,451개입니다. parquet은 큰 표를 작게 저장하는 파일 형식입니다.</small></dd>
+      <dt>배운 규칙</dt><dd><code>models/pitch_model.txt</code><small>이런 파일을 '모델'이라고 부릅니다.</small></dd>
+    </dl>
+  </div>
+</section>
+
+<h2>핵심 기능: 다음 공 예측하기</h2>
+<p class="desc">화면에서 상황을 고른 순간부터 확률이 보일 때까지의 순서입니다.</p>
+<ol class="steps">
+  <li><b>사용자가 투수, 타자, 상황을 고릅니다.</b>볼카운트와 주자는 전광판의 램프와 베이스를 눌러 바꿉니다.<br><span class="where o">🌐 화면 · static/index.html</span></li>
+  <li><b>화면이 서버에 상황을 보냅니다.</b>예측 버튼은 따로 없고, 값을 바꾸면 자동으로 보냅니다.<br><span class="where o">🌐 화면 · static/index.html</span></li>
+  <li><b>서버가 값을 확인합니다.</b>'볼 4개'처럼 있을 수 없는 값이나 기록이 없는 선수는 거절합니다.<br><span class="where s">🔒 서버 · server.py</span></li>
+  <li><b>지난 기록과 합쳐 판단 재료를 만듭니다.</b>최근에 던진 구종의 비율, 이 타자와의 지난 대결 등 81가지입니다.<br><span class="where s">🔒 예측 계산기 · predictor.py, features.py</span></li>
+  <li><b>모델이 구종 7개의 확률을 계산합니다.</b>포심, 투심·싱커, 커터, 슬라이더, 커브, 체인지업, 포크입니다.<br><span class="where s">🔒 예측 계산기 · models/pitch_model.txt</span></li>
+  <li><b>화면이 확률을 막대로 보여줍니다.</b>가장 유력한 구종은 라임색으로 강조하고, 투수의 평소 비율과 비교합니다.<br><span class="where o">🌐 화면 · static/index.html</span></li>
+  <li><b>실제로 던진 공을 기록하면 2번부터 반복합니다.</b>입력한 내용은 저장하지 않으므로 새로고침하면 사라집니다.<br><span class="where o">🌐 화면 · static/index.html</span></li>
+</ol>
+
+<h2>미리 해두는 준비: 기록을 모델로 만들기</h2>
+<p class="desc">화면을 쓸 때마다 하는 일이 아닙니다. 새 투구 기록이 생겼을 때 사람이 직접 실행합니다.</p>
+<div class="prep">
+  <div class="block todo-box"><h3>Hugging Face 공개 데이터 <span class="tag">미확인</span></h3>
+    <p>Hugging Face는 데이터와 AI 모델을 공유하는 사이트입니다. 안내 문서에는 여기서 받는다고 적혀 있지만, 자동으로 내려받는 코드는 없습니다.</p></div>
+  <div class="arrow dash"><span>사람이 직접 받아 넣는 투구 기록 파일</span><i></i></div>
+  <div class="block"><h3>1. 기록 정리</h3><p class="does">개수와 값이 올바른지 검사하고, 잘못된 값을 지웁니다.</p><code>clean.py</code></div>
+  <div class="arrow"><span>정리된 투구 기록</span><i></i></div>
+  <div class="block"><h3>2. 판단 재료 만들기</h3><p class="does">공을 던지기 전에 알 수 있는 정보만으로 81가지 재료를 만듭니다.</p><code>features.py</code></div>
+  <div class="arrow"><span>판단 재료와 실제 구종</span><i></i></div>
+  <div class="block"><h3>3. 모델 학습</h3><p class="does">기록에서 규칙을 배워 모델 파일로 저장합니다. 예측 서버가 이 파일을 씁니다.</p><code>train_final.py</code></div>
+</div>
+
+<h2>알아두면 좋은 점</h2>
+<ul class="facts">
+  <li><b>비밀 키와 유료 서비스가 없습니다.</b> 코드에서 비밀번호, 키, 요금이 생기는 서비스 연결을 찾지 못했습니다.</li>
+  <li><b>다른 컴퓨터에서는 접속할 수 없습니다.</b> 서버가 이 컴퓨터의 접속만 받도록 설정돼 있습니다(<code>server.py</code>).</li>
+  <li><b>로그인이 없습니다.</b> 인터넷에 공개하면 주소를 아는 누구나 쓸 수 있습니다.</li>
+  <li><b>방법을 고르는 실험 파일은 그림에서 뺐습니다.</b> <code>compare_models.py</code>, <code>retrain_monthly.py</code>, <code>pooled_model.py</code>는 어떤 예측 방법이 나은지 비교한 기록이며, 결과는 <code>results/</code>에 있습니다.</li>
+</ul>
+<footer>2026년 12월 13일의 코드를 읽고 만들었습니다. 코드가 바뀌면 이 그림도 다시 만들어야 합니다.</footer>
+</main>
+</body>
+</html>
