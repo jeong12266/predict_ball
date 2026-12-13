@@ -17,6 +17,7 @@
   --ball: #98d955; --strike: #f4ca4c; --out: #e87468;
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 body { margin: 0; background: var(--paper); color: var(--ink); word-break: keep-all;
   font: 14px/1.6 Inter, "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; }
 p, h1, h2, h3 { margin: 0; }
@@ -36,7 +37,6 @@ main { max-width: 1200px; margin: 0 auto; padding: 24px 24px 56px; }
 .error:empty, .notice:empty { display: none; }
 
 .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; margin-top: 20px; align-items: start; }
-.stack { display: grid; gap: 20px; min-width: 0; }
 .panel { overflow: hidden; min-width: 0; border: 1px solid var(--line); border-radius: 14px; background: var(--white); }
 .panel.dark { border-color: #2c392e; background: var(--panel); color: var(--light); color-scheme: dark; }
 .panel > h2 { padding: 15px 22px; background: var(--panel); color: var(--light); border-bottom: 1px solid var(--dark-line); font-size: 17px; font-weight: 800; }
@@ -59,9 +59,6 @@ button[aria-pressed=true], button[aria-pressed=true]:hover { border-color: var(-
 .wrap { display: flex; flex-wrap: wrap; gap: 8px; }
 
 /* 선수 */
-.players { display: grid; grid-template-columns: 1fr 1fr; }
-.player { min-width: 0; padding: 20px 22px; }
-.player + .player { border-left: 1px solid var(--line); }
 .teams { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; margin-bottom: 12px; }
 .teams button { display: grid; place-items: center; min-height: 40px; padding: 3px; }
 .teams img { width: 100%; max-width: 38px; height: 26px; object-fit: contain; }
@@ -70,7 +67,45 @@ button[aria-pressed=true], button[aria-pressed=true]:hover { border-color: var(-
 .photo { flex: none; display: grid; place-items: center; overflow: hidden; width: 75px; height: 94px; border: 1px solid var(--line); border-radius: 8px; background: #eef2eb; color: var(--body); font-size: 28px; font-weight: 800; }
 .photo img { width: 100%; height: 100%; object-fit: cover; }
 .profile strong { display: block; font-size: 19px; font-weight: 800; line-height: 1.35; }
-.stand { padding: 16px 22px 20px; border-top: 1px solid var(--line); }
+
+.spot { display: grid; grid-template-columns: 34px 36px minmax(0, 1fr); align-items: center; gap: 10px; padding: 5px 0; }
+.spot label { margin: 0; }
+.spot .photo { width: 36px; height: 44px; border-radius: 6px; font-size: 15px; }
+.spot:nth-child(2) { margin-bottom: 8px; padding-bottom: 13px; border-bottom: 1px solid var(--line); }
+select[aria-invalid=true] { border-color: var(--error); background: #fff0ed; }
+.midgame { max-width: 560px; margin: 20px auto 0; padding: 14px 22px; }
+.midgame details { margin: 0; }
+.midgame summary { color: var(--body); font-weight: 700; }
+.midgame .sub { margin-top: 10px; }
+.start { max-width: 560px; margin: 20px auto 0; text-align: center; }
+.start .sub { margin-top: 10px; }
+.start .error { margin: 0 0 12px; text-align: left; }
+.start .error span { display: block; }
+button.primary, button.primary:hover:not(:disabled), .dark button.primary:not([aria-pressed=true]) { border-color: var(--lime); background: var(--lime); color: var(--ink); font-weight: 800; }
+.start .primary { width: 100%; min-height: 52px; font-size: 17px; }
+.about { margin-top: 24px; text-align: center; }
+.about a { color: inherit; }
+#error { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 16px; }
+#error button { flex: none; }
+
+/* 현재 대결 */
+.matchup { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px 28px; padding: 14px 22px; }
+.score { font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.duel { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.matchup .profile { gap: 12px; margin: 0; min-width: 0; }
+.matchup .photo { width: 44px; height: 55px; font-size: 18px; }
+.matchup .profile strong { font-size: 16px; }
+.matchup .sub { display: block; line-height: 1.4; }
+.tools { display: grid; gap: 6px; }
+.tools button { min-height: 40px; padding: 0 12px; font-size: 13px; }
+#types, #results, #hits { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+#results { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#types button, #results button, #hits button { min-height: 46px; padding: 0 4px; }
+dialog { width: min(420px, calc(100vw - 32px)); padding: 22px; border: 1px solid var(--line); border-radius: 14px; color: var(--ink); }
+dialog::backdrop { background: rgb(17 22 18 / .6); }
+dialog h2 { font-size: 18px; font-weight: 800; }
+dialog label { margin-top: 16px; }
+.play { grid-template-areas: "result record" "board record"; }
 
 /* 전광판 */
 .board { display: grid; grid-template-columns: minmax(0, 1fr) 170px; align-items: center; gap: 12px; padding: 12px 18px; border: 1px solid var(--dark-line); border-radius: 12px; background: var(--dark); }
@@ -111,8 +146,8 @@ summary { width: fit-content; cursor: pointer; color: var(--light-2); }
 
 /* 던진 공 기록 */
 .gap { margin-top: 16px; }
-.notice { margin-top: 16px; padding: 12px 14px; border: 1px solid #c9dcb4; border-radius: 8px; background: #f1f9e6; color: #2f4a1f; }
-#log { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 0; padding: 0; list-style: none; }
+.notice { padding: 12px 14px; border: 1px solid #c9dcb4; border-radius: 8px; background: #f1f9e6; color: #2f4a1f; }
+#log { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
 #log:empty { display: none; }
 #log li { padding: 4px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--soft); font-size: 13px; }
 @media (max-width: 1000px) {
@@ -120,12 +155,12 @@ summary { width: fit-content; cursor: pointer; color: var(--light-2); }
   .topbar div { height: 60px; padding: 0 16px; }
   .intro { padding: 22px 20px; }
   .layout { grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 16px; }
-  .stack { gap: 16px; }
+  .play { grid-template-areas: "result" "record" "board"; }
+  .matchup { grid-template-columns: minmax(0, 1fr) auto; padding: 14px 16px; }
+  .duel { grid-row: 2; grid-column: 1 / -1; }
 }
 @media (max-width: 480px) {
-  .inner, .player { padding: 16px; }
-  .players { grid-template-columns: minmax(0, 1fr); }
-  .player + .player { border-left: 0; border-top: 1px solid var(--line); }
+  .inner { padding: 16px; }
   .teams img { max-width: 44px; }
   .board { grid-template-columns: minmax(0, 1fr) 138px; gap: 0; padding: 10px; }
   .lamps button, .dark .lamps button, .dark .lamps button:not([aria-pressed=true]) { width: 38px; }
@@ -136,38 +171,114 @@ summary { width: fit-content; cursor: pointer; color: var(--light-2); }
   .bases button:nth-child(2) { left: 49px; top: 22px; }
   .bases button:nth-child(3) { left: 8px; }
 }
+/* 휴대폰 경기 화면: 예측과 입력 버튼이 한 화면에 들어오게 줄인다 */
+@media (max-width: 600px) {
+  .playing .topbar, .playing .play h2 { display: none; }
+  .playing main { padding: 8px 8px 32px; }
+  .playing .play { gap: 8px; margin-top: 8px; }
+  .playing .inner { padding: 10px 12px; }
+  .playing .matchup { gap: 6px 10px; padding: 8px 12px; }
+  .matchup .score { font-size: 15px; line-height: 1.4; }
+  .matchup .sub { font-size: 12px; }
+  .matchup .photo { width: 30px; height: 38px; font-size: 14px; }
+  .matchup .profile { gap: 8px; }
+  .matchup .profile strong { font-size: 14px; line-height: 1.3; }
+  .tools { grid-auto-flow: column; }
+  .duel { gap: 8px; }
+  #result .lead { font-size: 24px; }
+  #result .rows { margin: 4px 0 2px; }
+  #result .row { grid-template-columns: 62px minmax(0, 1fr) 42px 38px; min-height: 23px; line-height: 1.3; font-size: 13px; }
+  #result .row.head { min-height: 18px; font-size: 11px; }
+  #result .row:not(.head) > :nth-child(3) { font-size: 14px; }
+  #result .plot { height: 20px; }
+  #result .fill { top: 5px; height: 10px; }
+  #result .usual { top: 1px; height: 18px; }
+  #result #context, #result #legend { font-size: 11.5px; line-height: 1.4; }
+  #pitchInput .label { display: none; }
+  #pitchInput .gap { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+  #types button, #results button { min-height: 44px; font-size: 14px; }
+  .playing .inner > .gap { margin-top: 10px; }
+}
 @media (prefers-reduced-motion: reduce) { .fill { transition: none; } }
 </style>
 </head>
 <body>
 <header class="topbar"><div><span class="brand"><i aria-hidden="true">N</i>NextPitch</span><span class="season">KBO 구종 예측</span></div></header>
 <main>
-  <section class="intro">
-    <h1>다음 구종을 예측해보세요.</h1>
-    <p id="about">선수 목록을 불러오는 중입니다.</p>
-  </section>
-  <p class="error" id="error" role="alert"></p>
+  <div class="error" id="error" role="alert" hidden><span></span><button type="button" id="reload">다시 시도</button></div>
 
-  <div class="layout" id="app" hidden>
-    <div class="stack">
-      <section class="panel">
-        <h2>선수</h2>
-        <div class="players">
-          <div class="player">
-            <span class="label">투수 팀</span><div class="teams" id="pTeam" role="group" aria-label="투수 팀"></div>
-            <label for="pitcher">투수</label><select id="pitcher"></select>
-            <div class="profile" id="pitcherCard"></div>
-          </div>
-          <div class="player">
-            <span class="label">타자 팀</span><div class="teams" id="bTeam" role="group" aria-label="타자 팀"></div>
-            <label for="batter">타자</label><select id="batter"></select>
-            <div class="profile" id="batterCard"></div>
-          </div>
+  <!-- 경기 준비 -->
+  <form id="setup" hidden novalidate>
+    <section class="intro">
+      <h1>오늘 경기의 선수를 골라 주세요.</h1>
+      <p>양 팀의 투수와 1~9번 타자를 고르면 첫 공부터 예측합니다.</p>
+    </section>
+    <div class="layout" id="sides"></div>
+    <section class="panel midgame">
+      <details id="midgame">
+        <summary>경기 중간부터 시작하기</summary>
+        <p class="sub">아웃, 주자, 볼카운트, 투구 수는 시작한 뒤에 바꿀 수 있습니다.</p>
+        <div class="fields">
+          <div><label for="fromInning">이닝</label><select id="fromInning"></select></div>
+          <div><label for="fromHalf">초/말</label><select id="fromHalf"><option value="top">초 (원정팀 공격)</option><option value="bot">말 (홈팀 공격)</option></select></div>
+          <div><label for="fromAwayScore">원정팀 점수</label><input type="number" id="fromAwayScore" min="0" max="50" value="0"></div>
+          <div><label for="fromHomeScore">홈팀 점수</label><input type="number" id="fromHomeScore" min="0" max="50" value="0"></div>
+          <div><label for="fromAwayNext">원정팀의 다음 타자</label><select id="fromAwayNext"></select></div>
+          <div><label for="fromHomeNext">홈팀의 다음 타자</label><select id="fromHomeNext"></select></div>
         </div>
-        <div class="stand"><span class="label">타석 위치</span><div class="seg" data-key="stand" data-options="L:좌타석,R:우타석"></div></div>
+      </details>
+    </section>
+    <div class="start">
+      <p class="error" id="missing" role="alert"></p>
+      <button type="submit" class="primary">경기 시작</button>
+      <p class="sub" id="noRecord"></p>
+    </div>
+  </form>
+
+  <!-- 경기 -->
+  <div id="game" hidden>
+    <section class="panel dark matchup" aria-label="현재 대결">
+      <div><p class="score" id="scoreLine"></p><p class="sub" id="countLine"></p></div>
+      <div class="duel"><div class="profile" id="pitcherCard"></div><div class="profile" id="batterCard"></div></div>
+      <div class="tools"><button type="button" id="swap">선수 교체</button><button type="button" id="newGame">새 경기</button></div>
+    </section>
+    <div class="layout play">
+      <section class="panel dark" style="grid-area: result" aria-live="polite">
+        <h2>다음 공</h2>
+        <div class="inner" id="failed" hidden>
+          <p class="lead">예측하지 못했습니다</p>
+          <p class="sub" id="failedText"></p>
+          <button type="button" class="primary gap" id="retry">다시 시도</button>
+        </div>
+        <div class="inner" id="result">
+          <p class="lead" id="lead">계산 중</p>
+          <p class="sub" id="context"></p>
+          <div class="rows" id="rows"></div>
+          <p class="sub" id="legend"></p>
+        </div>
       </section>
 
-      <section class="panel dark">
+      <section class="panel" style="grid-area: record">
+        <h2>던진 공 입력</h2>
+        <div class="inner">
+          <div id="pitchInput">
+            <span class="label">1. 구종</span><div class="wrap" id="types"></div>
+            <div class="gap"><span class="label">2. 결과</span><div class="wrap" id="results"></div></div>
+          </div>
+          <div id="atBatEnd" role="status" hidden>
+            <p class="notice" id="endText"></p>
+            <div class="gap" id="hitBox"><div class="wrap" id="hits" role="group" aria-label="타격 결과"></div></div>
+            <div class="wrap gap">
+              <button type="button" class="primary" id="nextBatter">확인, 다음 타자</button>
+              <button type="button" id="change">3아웃, 공수 교대</button>
+            </div>
+          </div>
+          <button type="button" class="gap" id="undo">마지막 입력 취소</button>
+          <div class="gap"><span class="label" id="logLabel"></span><ul id="log"></ul></div>
+        </div>
+      </section>
+
+      <section class="panel dark" style="grid-area: board">
         <h2>상황</h2>
         <div class="inner">
           <div class="board">
@@ -178,75 +289,73 @@ summary { width: fit-content; cursor: pointer; color: var(--light-2); }
             </div>
             <div class="bases" id="bases" role="group" aria-label="주자"></div>
           </div>
-          <p class="sub" style="margin-top:10px">램프와 베이스를 눌러 바꿉니다. 켜진 마지막 램프를 다시 누르면 꺼집니다.</p>
+          <p class="sub" style="margin-top:10px">중계와 다르면 램프와 베이스를 눌러 바꿉니다. 켜진 마지막 램프를 다시 누르면 꺼집니다.</p>
           <div class="fields">
             <div><label for="inning">이닝</label><select id="inning"></select></div>
             <div><span class="label">초/말</span><div class="seg" data-key="half" data-options="top:초,bot:말"></div></div>
-            <div><label for="pitcherScore" id="pitcherScoreLabel"></label><input type="number" id="pitcherScore" min="0" max="50" value="0"></div>
-            <div><label for="batterScore" id="batterScoreLabel"></label><input type="number" id="batterScore" min="0" max="50" value="0"></div>
+            <div><label for="awayScore" id="awayScoreLabel"></label><input type="number" id="awayScore" min="0" max="50"></div>
+            <div><label for="homeScore" id="homeScoreLabel"></label><input type="number" id="homeScore" min="0" max="50"></div>
+          </div>
+          <div class="wrap gap">
+            <button type="button" id="flip">3아웃, 공수 교대 (주루사 등)</button>
+            <button type="button" id="intentional">고의4구</button>
           </div>
           <details>
             <summary>더 자세히 입력</summary>
             <div class="fields">
-              <div><label for="order">타순</label><select id="order"></select></div>
+              <div><span class="label">타석 위치</span><div class="seg" data-key="stand" data-options="L:좌타석,R:우타석"></div></div>
               <div><label for="prevPa">이 타자의 오늘 직전 타석</label><select id="prevPa"></select></div>
-              <div><label for="before">기록 전 오늘 투구 수</label><input type="number" id="before" min="0" max="200" value="0"></div>
+              <div><label for="order">지금 타순</label><select id="order"></select></div>
+              <div><label for="before">기록 전 오늘 투구 수</label><input type="number" id="before" min="0" max="200"></div>
             </div>
           </details>
         </div>
       </section>
     </div>
-
-    <div class="stack">
-      <section class="panel dark" aria-live="polite">
-        <h2>다음 공</h2>
-        <div class="inner" id="result">
-          <p class="lead" id="lead">계산 중</p>
-          <p class="sub" id="context"></p>
-          <div class="rows" id="rows"></div>
-          <p class="sub" id="legend"></p>
-        </div>
-      </section>
-
-      <section class="panel">
-        <h2>던진 공 기록</h2>
-        <div class="inner">
-          <p class="sub">구종과 결과를 차례로 누르면 볼카운트와 예측이 바뀝니다.</p>
-          <div class="gap"><span class="label">구종 (스위퍼는 슬라이더)</span><div class="wrap" id="types"></div></div>
-          <div class="gap"><span class="label">결과</span><div class="wrap" id="results"></div></div>
-          <p class="notice" id="notice" role="status"></p>
-          <ul id="log"></ul>
-          <div class="wrap gap">
-            <button type="button" id="undo">마지막 공 취소</button>
-            <button type="button" id="clear">기록 지우기</button>
-          </div>
-        </div>
-      </section>
-    </div>
   </div>
+  <footer class="sub about">
+    <p id="about">선수 목록을 불러오는 중입니다.</p>
+    <p>데이터: <a href="https://huggingface.co/datasets/slothman3878/kbo_playbyplay">kbo_playbyplay</a> (<a href="https://creativecommons.org/licenses/by/4.0/deed.ko">CC BY 4.0</a>)를 가공해 사용했습니다. KBO, 구단, 네이버와 무관한 비공식 서비스입니다.</p>
+    <p>입력한 경기는 이 브라우저에만 저장됩니다.</p>
+  </footer>
 </main>
+
+<dialog id="swapBox" aria-labelledby="swapTitle">
+  <form method="dialog">
+    <h2 id="swapTitle">선수 교체</h2>
+    <label for="swapSpot">교체할 자리</label><select id="swapSpot"></select>
+    <label for="swapPlayer">새로 들어올 선수</label><select id="swapPlayer"></select>
+    <div class="wrap gap"><button type="button" class="primary" id="swapOk">교체</button><button value="cancel">닫기</button></div>
+  </form>
+</dialog>
 
 <script>
 const $ = id => document.getElementById(id);
-const RESULTS = {B: '볼', T: '루킹 스트라이크', S: '헛스윙', F: '파울', H: '타격'};
+const RESULTS = {B: '볼', T: '루킹 스트라이크', S: '헛스윙', F: '파울', H: '타격', P: '몸에 맞는 공'};
 const PA = {none: '첫 타석', field_out: '아웃', strikeout: '삼진', single: '1루타', double: '2루타', triple: '3루타',
   home_run: '홈런', walk: '볼넷', hit_by_pitch: '몸에 맞는 공', double_play: '병살', fielders_choice: '야수선택',
   field_error: '실책', sac_bunt: '희생번트', sac_fly: '희생플라이'};
-const state = {stand: 'R', balls: 0, strikes: 0, outs: 0, half: 'top', bases: [false, false, false], thrown: [], type: null, pTeam: 'SS', bTeam: 'LG'};
-let options, history = [], timer, request = 0;
+const HIT = ['field_out', 'single', 'double', 'triple', 'home_run', 'double_play', 'fielders_choice', 'field_error', 'sac_bunt', 'sac_fly'];
+const FREE = ['walk', 'hit_by_pitch'];  // 아웃 없이 1루로 나가는 결과
+const SIDES = {away: '원정팀', home: '홈팀'};
+const LAST_INNING = 15, MAX_SCORE = 50, SHOWN = 10, UNDO = 30, WAIT = 20000, STORE = 'nextpitch-v1';
+
+let options, players = {}, timer, request = 0;
+// 준비 화면에서 고른 선수
+let lineup = {away: {team: '', pitcher: '', batters: Array(9).fill('')}, home: {team: '', pitcher: '', batters: Array(9).fill('')}};
+let checked = false;  // 경기 시작을 한 번 눌렀는지
+// 진행 중인 경기. 취소할 수 있게 공을 기록하기 직전의 game을 history에 통째로 쌓는다.
+let game = null, type = null, history = [];
 
 function el(tag, props = {}, ...children) {
   const node = Object.assign(document.createElement(tag), props);
   node.append(...children);
   return node;
 }
-function fill(select, items, value) {
+function fill(select, items) {
   select.replaceChildren(...items.map(([v, text]) => el('option', {value: v, textContent: text})));
-  if (value !== undefined) select.value = value;
 }
 const percent = v => (v * 100).toFixed(v < 0.095 ? 1 : 0) + '%';
-const pitcher = () => options.pitchers.find(p => p.id === $('pitcher').value);
-const batter = () => options.batters.find(b => b.id === $('batter').value);
 
 // 사진이나 로고 파일이 없으면 글자로 대신한다
 function image(src, text) {
@@ -255,191 +364,402 @@ function image(src, text) {
   return img;
 }
 const logo = team => image(`/static/images/team-logos/${team}.png`, options.teams[team]);
+const photo = player => el('div', {className: 'photo'}, player ? image(`/static/images/players/${player.id}.jpg`, player.name[0]) : '');
+const handName = p => ({L: '좌투', R: '우투'}[p.hand] || '');
 
-// ---------------------------------------------------------------- 입력
-function drawPlayer(card, player, detail) {
-  if (card.dataset.id === player.id + detail) return;  // 바뀌었을 때만 다시 그린다
-  card.dataset.id = player.id + detail;
-  card.replaceChildren(el('div', {className: 'photo'}, image(`/static/images/players/${player.id}.jpg`, player.name[0])),
-    el('div', {}, el('strong', {textContent: player.name}), el('span', {className: 'sub', textContent: detail})));
+// ---------------------------------------------------------------- 경기 준비
+const spots = [['pitcher', '투수'], ...Array.from({length: 9}, (_, i) => [i, `${i + 1}번`])];
+const chosen = (side, spot) => spot === 'pitcher' ? lineup[side].pitcher : lineup[side].batters[spot];
+
+function choices(team, spot) {
+  const list = options[spot === 'pitcher' ? 'pitchers' : 'batters'].filter(p => p.team === team).sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+  return list.map(p => {
+    const same = list.filter(o => o.name === p.name).length > 1;
+    const extra = [spot === 'pitcher' ? handName(p) : {L: '좌타', R: '우타'}[p.stand], same && `${p.pitches.toLocaleString()}구 기록`].filter(Boolean).join(', ');
+    return [p.id, extra ? `${p.name} (${extra})` : p.name];
+  });
 }
-function drawButtons() {
-  for (const box of document.querySelectorAll('.seg[data-key]'))
-    for (const b of box.children) b.setAttribute('aria-pressed', String(state[box.dataset.key]) === b.value);
-  for (const row of document.querySelectorAll('.lamps'))
-    [...row.querySelectorAll('button')].forEach((b, i) => {
-      b.classList.toggle('on', i < state[row.dataset.key]);
-      b.setAttribute('aria-pressed', i < state[row.dataset.key]);
-    });
-  for (const key of ['pTeam', 'bTeam'])
-    for (const b of $(key).children) b.setAttribute('aria-pressed', state[key] === b.value);
-  const p = pitcher(), hit = batter();
-  drawPlayer($('pitcherCard'), p, [options.teams[p.team], {L: '좌투', R: '우투'}[p.hand], `${options.season}년\u00a0${p.pitches.toLocaleString()}구`].filter(Boolean).join(' · '));
-  drawPlayer($('batterCard'), hit, `${options.teams[hit.team]} · ${state.stand === 'L' ? '좌타석' : '우타석'}`);
-  [...$('bases').children].forEach((b, i) => b.setAttribute('aria-pressed', state.bases[i]));
-  for (const b of $('types').children) b.setAttribute('aria-pressed', state.type === b.value);
-  for (const b of $('results').children) b.disabled = !state.type;
-  $('undo').disabled = !history.length;
-  $('clear').disabled = !state.thrown.length;
-  $('log').replaceChildren(...state.thrown.map((p, i) =>
-    el('li', {textContent: `${i + 1}. ${options.types[p.type]} ${RESULTS[p.result]}`})));
+function drawSide(side) {
+  const s = lineup[side], other = lineup[side === 'away' ? 'home' : 'away'];
+  const teams = Object.entries(options.teams).sort((a, b) => a[1].localeCompare(b[1], 'ko'));
+  const buttons = teams.map(([team, name]) => {
+    const b = el('button', {type: 'button', value: team, title: name, disabled: team === other.team, onclick: () => {
+      if (s.team === team) return;
+      Object.assign(s, {team, pitcher: '', batters: Array(9).fill('')});
+      drawSetup();
+      save();
+    }}, logo(team));
+    b.setAttribute('aria-label', name);
+    b.setAttribute('aria-pressed', s.team === team);
+    return b;
+  });
+  const rows = spots.map(([spot, name]) => {
+    const id = `${side}-${spot}`;
+    const select = el('select', {id, disabled: !s.team});
+    fill(select, [['', s.team ? '선택' : '팀을 먼저 고르세요'], ...choices(s.team, spot)]);
+    select.value = chosen(side, spot);
+    const row = el('div', {className: 'spot'}, el('label', {htmlFor: id, textContent: name}), photo(players[select.value]), select);
+    select.onchange = () => {
+      if (spot === 'pitcher') s.pitcher = select.value; else s.batters[spot] = select.value;
+      row.children[1].replaceWith(photo(players[select.value]));
+      showProblems();
+      save();
+    };
+    return row;
+  });
+  return el('section', {className: 'panel'}, el('h2', {textContent: side === 'away' ? '원정팀 (초 공격)' : '홈팀 (말 공격)'}),
+    el('div', {className: 'inner'}, el('div', {className: 'teams'}, ...buttons), ...rows));
 }
-function refresh() {
-  drawButtons();
-  clearTimeout(timer);
-  $('result').classList.add('stale');
-  timer = setTimeout(predict, 150);
+function drawSetup() {
+  const focus = document.activeElement?.value, side = document.activeElement?.closest?.('#sides > section');
+  const at = [...$('sides').children].indexOf(side);
+  $('sides').replaceChildren(...Object.keys(SIDES).map(drawSide));
+  if (at >= 0) [...$('sides').children[at].querySelectorAll('.teams button')].find(b => b.value === focus)?.focus();
+  showProblems();
 }
-function listPitchers() {
-  const list = options.pitchers.filter(p => p.team === state.pTeam).sort((a, b) => a.name.localeCompare(b.name, 'ko'));
-  fill($('pitcher'), list.map(p => [p.id, p.name + (p.hand ? (p.hand === 'L' ? ' (좌투)' : ' (우투)') : '')]),
-    list.reduce((a, b) => b.pitches > a.pitches ? b : a).id);
-  $('pitcherScoreLabel').replaceChildren(logo(state.pTeam), '투수 팀 점수');
+function findProblems() {
+  const found = [];
+  for (const [side, sideName] of Object.entries(SIDES)) {
+    const s = lineup[side];
+    if (!s.team) { found.push({ids: [], text: `${sideName}: 팀을 골라 주세요.`}); continue; }
+    const empty = spots.filter(([spot]) => !chosen(side, spot));
+    if (empty.length) found.push({ids: empty.map(([spot]) => `${side}-${spot}`), text: `${sideName} ${options.teams[s.team]}: ${empty.map(([, name]) => name).join(', ')} 자리가 비었습니다.`});
+    for (const id of new Set(s.batters.filter((b, i) => b && s.batters.indexOf(b) !== i))) {
+      const where = s.batters.flatMap((b, i) => b === id ? [i] : []);
+      found.push({ids: where.map(i => `${side}-${i}`), text: `${sideName} ${options.teams[s.team]}: ${players[id].name} 선수가 ${where.map(i => `${i + 1}번`).join(', ')}에 중복됩니다.`});
+    }
+  }
+  return found;
 }
-function listBatters() {
-  const list = options.batters.filter(b => b.team === state.bTeam).sort((a, b) => a.name.localeCompare(b.name, 'ko'));
-  const name = b => b.name + (list.filter(o => o.name === b.name).length > 1 ? ` (${b.stand === 'L' ? '좌타' : '우타'}, ${b.id})` : '');
-  fill($('batter'), list.map(b => [b.id, name(b)]), list.reduce((a, b) => b.pitches > a.pitches ? b : a).id);
-  $('batterScoreLabel').replaceChildren(logo(state.bTeam), '타자 팀 점수');
+function showProblems() {
+  const found = checked ? findProblems() : [];
+  const bad = new Set(found.flatMap(f => f.ids));
+  $('missing').replaceChildren(...found.map(f => el('span', {textContent: f.text})));
+  for (const select of $('sides').querySelectorAll('select')) select.setAttribute('aria-invalid', bad.has(select.id));
+  return found;
 }
-function setStand() { state.stand = batter().stand_vs[pitcher().hand] || batter().stand; }
-function pitcherChanged() {
-  Object.assign(state, {thrown: [], type: null, balls: 0, strikes: 0});
-  history = [];
-  $('before').value = 0;
-  $('notice').textContent = '';
-  setStand(); refresh();
+function startGame(event) {
+  event.preventDefault();
+  checked = true;
+  const found = showProblems();
+  if (found.length) {
+    const first = found.flatMap(f => f.ids)[0];
+    if (first) $(first).focus();
+    return;
+  }
+  const side = (s, name) => ({team: s.team, pitcher: s.pitcher, batters: [...s.batters],
+    next: Number($(`from${name}Next`).value), score: whole(`from${name}Score`, MAX_SCORE)});
+  game = {away: side(lineup.away, 'Away'), home: side(lineup.home, 'Home'), inning: Number($('fromInning').value), half: $('fromHalf').value, balls: 0, strikes: 0, outs: 0,
+    bases: [false, false, false], stand: 'R', thrown: {}, before: {}, prevPa: {}, end: null};
+  history = []; type = null;
+  setStand();
+  showScreen();
+  refresh();
 }
-function batterChanged() {
-  Object.assign(state, {balls: 0, strikes: 0});
-  history = [];  // 다른 타자의 볼카운트로 되돌아가지 않게 한다
-  $('order').value = batter().order;
-  $('prevPa').value = 'none';
-  $('notice').textContent = '';
-  setStand(); refresh();
+function showScreen() {
+  $('setup').hidden = !!game;
+  $('game').hidden = !game;
+  document.body.classList.toggle('playing', !!game);
+  if (game) for (const k of Object.keys(SIDES)) $(`${k}ScoreLabel`).replaceChildren(logo(game[k].team), `${options.teams[game[k].team]} 점수`);
+  window.scrollTo(0, 0);
+}
+
+// ---------------------------------------------------------------- 경기
+const batting = () => game[game.half === 'top' ? 'away' : 'home'];
+const pitching = () => game[game.half === 'top' ? 'home' : 'away'];
+const pitcher = () => players[pitching().pitcher];
+const batter = () => players[batting().batters[batting().next]];
+const thrown = () => game.thrown[pitcher().id] || [];
+function setStand() { game.stand = batter().stand_vs[pitcher().hand] || batter().stand; }
+
+// 무엇이든 바꾸기 직전의 경기를 쌓아 두고, 취소하면 그대로 되돌린다
+function remember() {
+  history.push(structuredClone(game));
+  if (history.length > UNDO) history.shift();
 }
 function record(result) {
-  history.push({balls: state.balls, strikes: state.strikes, outs: state.outs, thrown: [...state.thrown]});
-  state.thrown.push({type: state.type, result});
-  state.type = null;
-  let end = '';
-  if (result === 'B' && ++state.balls === 4) end = '볼넷';
-  if ((result === 'T' || result === 'S') && ++state.strikes === 3) end = '삼진';
-  if (result === 'F') state.strikes = Math.min(2, state.strikes + 1);
-  if (result === 'H') end = '타격';
-  $('notice').textContent = '';
-  if (end) {
-    Object.assign(state, {balls: 0, strikes: 0});
-    let next = '다음 타자를 고르고 아웃과 주자를 확인하세요.';
-    if (end === '삼진') {
-      state.outs = (state.outs + 1) % 3;
-      if (state.outs === 0) next = '세 번째 아웃입니다. 이닝, 타자, 주자를 확인하세요.';
-      else next = '아웃을 하나 늘렸습니다. 다음 타자를 고르세요.';
-    }
-    $('notice').textContent = `타석 종료(${end}). ${next}`;
+  if (!type || game.end) return;
+  remember();
+  game.thrown[pitcher().id] = [...thrown(), {type, result}];
+  type = null;
+  if (result === 'B' && ++game.balls === 4) finish('walk');
+  if ((result === 'T' || result === 'S') && ++game.strikes === 3) finish('strikeout');
+  if (result === 'F') game.strikes = Math.min(2, game.strikes + 1);
+  if (result === 'P') finish('hit_by_pitch');
+  if (result === 'H') finish('');
+  refresh();
+}
+// 타석이 끝났을 때의 주자, 아웃, 점수를 제안한다. 같은 타석에서 결과를 다시 고르면 처음 상황에서 다시 계산한다.
+function finish(result) {
+  const from = game.end?.from || {bases: [...game.bases], outs: game.outs, score: batting().score};
+  const after = moveRunners(result, from);
+  Object.assign(game, {balls: 0, strikes: 0, bases: after.bases, outs: Math.min(2, after.outs),
+    end: {result, from, hit: game.end?.hit ?? !result, change: after.outs >= 3}});
+  batting().score = Math.min(MAX_SCORE, from.score + (after.outs >= 3 ? 0 : after.runs));
+}
+// 안타, 병살 등은 2023~2026년 기록에서 가장 흔한 움직임을 따랐다. 실제와 다르면 화면에서 고친다.
+function moveRunners(result, {bases: [first, second, third], outs}) {
+  const n = (...on) => on.filter(Boolean).length;
+  switch (result) {
+    case 'strikeout': case 'field_out': return {bases: [first, second, third], outs: outs + 1, runs: 0};
+    case 'walk': case 'hit_by_pitch':
+      return {bases: [true, first || second, (first && second) || third], outs, runs: n(first && second && third)};
+    case 'single': return {bases: [true, first, false], outs, runs: n(second, third)};
+    case 'double': return {bases: [false, true, first], outs, runs: n(second, third)};
+    case 'triple': return {bases: [false, false, true], outs, runs: n(first, second, third)};
+    case 'home_run': return {bases: [false, false, false], outs, runs: n(first, second, third) + 1};
+    case 'double_play': return {bases: [false, false, second], outs: outs + 2, runs: n(third)};
+    case 'fielders_choice':  // 1루 주자가 있으면 그 주자가, 없으면 맨 앞 주자가 아웃
+      if (first) return {bases: [true, false, second], outs: outs + 1, runs: n(third)};
+      return {bases: [true, false, second && third], outs: outs + n(second || third), runs: 0};
+    case 'field_error': return {bases: [true, first, second], outs, runs: n(third)};
+    case 'sac_bunt': return {bases: [false, first, second], outs: outs + 1, runs: n(third)};
+    case 'sac_fly': return {bases: [first, second, false], outs: outs + 1, runs: n(third)};
+    default: return {bases: [first, second, third], outs, runs: 0};
   }
+}
+function endAtBat(change) {
+  game.prevPa[batter().id] = game.end.result;
+  batting().next = (batting().next + 1) % 9;
+  Object.assign(game, {balls: 0, strikes: 0, end: null});
+  if (change) flip();
+  setStand();
+  refresh();
+}
+function flip() {
+  if (game.half === 'bot') game.inning = Math.min(LAST_INNING, game.inning + 1);
+  Object.assign(game, {half: game.half === 'top' ? 'bot' : 'top', balls: 0, strikes: 0, outs: 0, bases: [false, false, false]});
+}
+
+// ---------------------------------------------------------------- 선수 교체
+function openSwap() {
+  const name = {away: options.teams[game.away.team], home: options.teams[game.home.team]};
+  const bat = game.half === 'top' ? 'away' : 'home', field = bat === 'away' ? 'home' : 'away';
+  // 지금 대결 중인 투수와 타자를 맨 위에 둔다
+  const all = [field, bat].flatMap(side => spots.map(([spot, text]) => ({side, spot, text: `${name[side]} ${text} ${players[who(side, spot)].name}`})));
+  const now = all.filter(a => (a.side === field && a.spot === 'pitcher') || (a.side === bat && a.spot === batting().next));
+  fill($('swapSpot'), [...now.map(a => [`${a.side}-${a.spot}`, `${a.text} (지금)`]), ...all.filter(a => !now.includes(a)).map(a => [`${a.side}-${a.spot}`, a.text])]);
+  listSwap();
+  $('swapBox').showModal();
+}
+const who = (side, spot) => spot === 'pitcher' ? game[side].pitcher : game[side].batters[spot];
+function listSwap() {
+  const [side, spot] = $('swapSpot').value.split('-');
+  const used = spot === 'pitcher' ? [game[side].pitcher] : game[side].batters;
+  fill($('swapPlayer'), [['', '선택'], ...choices(game[side].team, spot).filter(([id]) => !used.includes(id))]);
+  $('swapOk').disabled = true;
+}
+function doSwap() {
+  const [side, spot] = $('swapSpot').value.split('-');
+  remember();
+  if (spot === 'pitcher') game[side].pitcher = $('swapPlayer').value; else game[side].batters[spot] = $('swapPlayer').value;
+  type = null;
+  $('swapBox').close();
+  setStand();
   refresh();
 }
 
+// ---------------------------------------------------------------- 저장 (이 브라우저에만)
+function save() {
+  try { localStorage.setItem(STORE, JSON.stringify({lineup, game, history})); } catch { /* 저장이 막힌 브라우저에서도 입력은 계속된다 */ }
+}
+function load() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORE));
+    if (!saved) return;
+    const known = (id, kind) => !id || options[kind].some(p => p.id === id);
+    const fits = g => Object.keys(SIDES).every(k => (!g[k].team || options.teams[g[k].team]) && g[k].batters.length === 9
+      && known(g[k].pitcher, 'pitchers') && g[k].batters.every(b => known(b, 'batters')));
+    if (!fits(saved.lineup)) return;
+    lineup = saved.lineup;
+    if (!saved.game || !fits(saved.game) || !saved.history.every(fits)) return;
+    game = saved.game; history = saved.history;
+    batter().id; thrown();  // 형태가 다르면 여기서 멈추고 준비 화면으로 간다
+  } catch { game = null; history = []; }
+}
+
+// ---------------------------------------------------------------- 경기 화면 그리기
+function drawPlayer(card, player, detail) {
+  if (card.dataset.id === player.id + detail) return;  // 바뀌었을 때만 다시 그린다
+  card.dataset.id = player.id + detail;
+  card.replaceChildren(photo(player), el('div', {}, el('strong', {textContent: player.name}), el('span', {className: 'sub', textContent: detail})));
+}
+function drawGame() {
+  const p = pitcher(), hit = batter(), list = thrown(), end = game.end;
+  const outs = end?.change ? '3아웃' : `${game.outs}아웃`;
+  const on = game.bases.flatMap((b, i) => b ? [i + 1] : []);
+  const runners = on.length === 3 ? '만루' : on.length ? `${on.join('·')}루` : '주자 없음';
+  $('countLine').textContent = `${game.balls}볼 ${game.strikes}스트라이크 ${outs} · ${runners}`;
+  $('scoreLine').textContent = `${game.inning}회${game.half === 'top' ? '초' : '말'} · ${options.teams[game.away.team]} ${game.away.score} : ${game.home.score} ${options.teams[game.home.team]}`;
+  drawPlayer($('pitcherCard'), p, ['투수', handName(p), `오늘 ${(game.before[p.id] || 0) + list.length}구`].filter(Boolean).join(' · '));
+  drawPlayer($('batterCard'), hit, `${batting().next + 1}번 타자 · ${game.stand === 'L' ? '좌타석' : '우타석'}`);
+
+  for (const box of document.querySelectorAll('#game .seg'))
+    for (const b of box.children) b.setAttribute('aria-pressed', game[box.dataset.key] === b.value);
+  for (const row of document.querySelectorAll('.lamps'))
+    [...row.querySelectorAll('button')].forEach((b, i) => {
+      b.classList.toggle('on', i < game[row.dataset.key]);
+      b.setAttribute('aria-pressed', i < game[row.dataset.key]);
+    });
+  [...$('bases').children].forEach((b, i) => b.setAttribute('aria-pressed', game.bases[i]));
+  const values = {inning: game.inning, awayScore: game.away.score, homeScore: game.home.score, order: batting().next, prevPa: game.prevPa[hit.id] || 'none', before: game.before[p.id] || 0};
+  for (const [id, value] of Object.entries(values)) if (document.activeElement !== $(id)) $(id).value = value;
+  // 타석 결과를 확인하는 동안에는 대결 상대가 바뀌지 않게 한다
+  for (const node of [$('inning'), $('prevPa'), $('order'), $('flip'), $('intentional'), $('swap'), ...document.querySelectorAll('[data-key=half] button, [data-key=stand] button, [data-key=balls] button, [data-key=strikes] button')]) node.disabled = !!end;
+
+  for (const b of $('types').children) b.setAttribute('aria-pressed', type === b.value);
+  for (const b of $('results').children) b.disabled = !type;
+  $('pitchInput').hidden = !!end;
+  $('atBatEnd').hidden = !end;
+  if (end) {
+    const now = `${outs}, ${end.change ? '공수 교대' : runners}, ${options.teams[game.away.team]} ${game.away.score} : ${game.home.score} ${options.teams[game.home.team]}`;
+    $('endText').textContent = end.result ? `${hit.name} ${PA[end.result]} → ${now}. 중계와 다르면 상황에서 고친 뒤 확인하세요.` : `${hit.name} 타격. 결과를 골라 주세요.`;
+    $('hitBox').hidden = !end.hit;
+    for (const b of $('hits').children) b.setAttribute('aria-pressed', end.result === b.value);
+    $('nextBatter').disabled = $('change').disabled = !end.result;
+    $('change').hidden = FREE.includes(end.result);
+    $('nextBatter').classList.toggle('primary', !end.change);
+    $('change').classList.toggle('primary', !!end.change);
+  }
+  $('undo').disabled = !history.length;
+  $('logLabel').textContent = list.length ? `${p.name}의 최근 공 (기록 ${list.length}개)` : '아직 기록한 공이 없습니다.';
+  $('log').replaceChildren(...list.map((t, i) => el('li', {textContent: `${i + 1}. ${options.types[t.type]} ${RESULTS[t.result]}`})).slice(-SHOWN));
+}
+function refresh() {
+  drawGame();
+  save();
+  clearTimeout(timer);
+  request++;  // 이전 상황의 예측이 늦게 와도 버린다
+  $('result').classList.add('stale');
+  if (!game.end) timer = setTimeout(predict, 150);
+}
+
 // ---------------------------------------------------------------- 예측
-const whole = (id, max) => Math.min(max, Math.max(0, Math.trunc(Number($(id).value)) || 0));
 async function predict() {
-  const id = ++request;
+  const id = ++request, p = pitcher(), hit = batter();
   const body = {
-    pitcher: $('pitcher').value, batter: $('batter').value, stand: state.stand, inning: Number($('inning').value),
-    half: state.half, outs: state.outs, balls: state.balls, strikes: state.strikes, bases: state.bases,
-    pitcher_score: whole('pitcherScore', 50), batter_score: whole('batterScore', 50),
-    order_position: Number($('order').value), prev_pa_result: $('prevPa').value,
-    pitches_before: whole('before', 200), thrown: state.thrown,
+    pitcher: p.id, batter: hit.id, stand: game.stand, inning: game.inning, half: game.half,
+    outs: game.outs, balls: game.balls, strikes: game.strikes, bases: game.bases,
+    pitcher_score: pitching().score, batter_score: batting().score, order_position: batting().next + 1,
+    prev_pa_result: game.prevPa[hit.id] || 'none', pitches_before: game.before[p.id] || 0, 
+    thrown: thrown().map(t => ({type: t.type, result: t.result === 'P' ? 'B' : t.result})),  // 몸에 맞는 공은 원본 기록에서 가장 흔한 '볼'로 보낸다
   };
   try {
-    const r = await fetch('/api/predict', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body)});
+    const r = await fetch('/api/predict', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body), signal: AbortSignal.timeout(WAIT)});
     if (!r.ok) throw new Error(`서버 오류 ${r.status}`);
     const data = await r.json();
-    if (id !== request) return;  // 더 최근 입력이 있으면 버린다
-    $('error').textContent = '';
-    draw(data);
+    if (id !== request) return;
+    showFailure('');
+    draw(data, p);
     $('result').classList.remove('stale');
   } catch (e) {
-    if (id === request) $('error').textContent = `예측하지 못했습니다(${e.message}). 서버가 켜져 있는지 확인한 뒤 입력을 다시 바꿔 주세요.`;
+    if (id === request) showFailure(`입력한 내용은 그대로 있습니다. 인터넷 연결을 확인하고 다시 시도해 주세요. (${reason(e)})`);
   }
 }
-function draw(data) {
-  const usual = pitcher().mix;
+const reason = e => e.name === 'TimeoutError' ? '응답이 너무 늦음' : e instanceof TypeError ? '서버에 연결되지 않음' : e.message;
+function showFailure(text) {
+  $('failedText').textContent = text;
+  $('failed').hidden = !text;
+  $('result').hidden = !!text;
+}
+function draw(data, p) {
+  const usual = p.mix;
   const all = Object.entries(data.probabilities).sort((a, b) => b[1] - a[1]);
-  const shown = all.filter(([t, p]) => p >= 0.01 || usual[t] >= 0.01);
-  const scale = Math.max(...shown.map(([t, p]) => Math.max(p, usual[t])));
+  const shown = all.filter(([t, v]) => v >= 0.01 || usual[t] >= 0.01);
+  const scale = Math.max(...shown.map(([t, v]) => Math.max(v, usual[t])));
   $('lead').replaceChildren(`${options.types[all[0][0]]} `, el('b', {textContent: percent(all[0][1])}));
   $('context').textContent = `다음은 ${options.types[all[1][0]]} ${percent(all[1][1])}. 오늘 ${data.pitch_count}번째 공, `
     + (data.matchup_pitches ? `이 타자에게 던진 기록 ${data.matchup_pitches}구` : '이 타자와 첫 대결');
   const head = el('div', {className: 'row head'}, el('span', {textContent: '구종'}), el('span'), el('span', {textContent: '예측'}), el('span', {textContent: '평소'}));
-  $('rows').replaceChildren(head, ...shown.map(([t, p], i) => {
+  $('rows').replaceChildren(head, ...shown.map(([t, v], i) => {
     const bar = el('div', {className: 'fill'}), mark = el('div', {className: 'usual'});
-    bar.style.width = `${p / scale * 100}%`;
+    bar.style.width = `${v / scale * 100}%`;
     mark.style.left = `calc(${usual[t] / scale * 100}% - 1px)`;
-    const diff = (p - usual[t]) * 100;
-    return el('div', {className: i ? 'row' : 'row top', title: `${options.types[t]}: 예측 ${percent(p)}, 평소 ${percent(usual[t])} (${diff >= 0 ? '+' : '−'}${Math.abs(diff).toFixed(1)}%p)`},
-      el('span', {textContent: options.types[t]}), el('div', {className: 'plot'}, bar, mark), el('span', {textContent: percent(p)}), el('span', {textContent: percent(usual[t])}));
+    const diff = (v - usual[t]) * 100;
+    return el('div', {className: i ? 'row' : 'row top', title: `${options.types[t]}: 예측 ${percent(v)}, 평소 ${percent(usual[t])} (${diff >= 0 ? '+' : '−'}${Math.abs(diff).toFixed(1)}%p)`},
+      el('span', {textContent: options.types[t]}), el('div', {className: 'plot'}, bar, mark), el('span', {textContent: percent(v)}), el('span', {textContent: percent(usual[t])}));
   }));
   $('legend').replaceChildren(el('span', {className: 'key'}), `평소: ${options.season}년에 이 투수가 던진 비율`);
 }
 
 // ---------------------------------------------------------------- 시작
+const whole = (id, max) => Math.min(max, Math.max(0, Math.trunc(Number($(id).value)) || 0));
 async function start() {
+  $('error').hidden = true;
   try {
-    const r = await fetch('/api/options');
+    const r = await fetch('/api/options', {signal: AbortSignal.timeout(WAIT * 3)});  // 쉬던 서버가 깨어나는 시간까지 기다린다
     if (!r.ok) throw new Error(`서버 오류 ${r.status}`);
     options = await r.json();
   } catch (e) {
     $('about').textContent = '';
-    $('error').textContent = `선수 목록을 불러오지 못했습니다(${e.message}). 서버를 켠 뒤 새로고침해 주세요.`;
+    $('error').firstChild.textContent = `선수 목록을 불러오지 못했습니다. 인터넷 연결이나 서버를 확인해 주세요. (${reason(e)})`;
+    $('error').hidden = false;
     return;
   }
+  for (const p of [...options.batters, ...options.pitchers]) players[p.id] = {...players[p.id], ...p};
   $('about').textContent = `${options.trained_to}까지의 기록으로 학습했습니다. 2026년 평가에서 가장 유력한 구종이 맞은 비율은 투수 평균 52%, 상위 두 구종 안에 든 비율은 81%였습니다.`;
-  const teams = Object.entries(options.teams).sort((a, b) => a[1].localeCompare(b[1], 'ko'));
-  for (const [key, list, changed] of [['pTeam', listPitchers, pitcherChanged], ['bTeam', listBatters, batterChanged]])
-    $(key).append(...teams.map(([team, name]) => {
-      const b = el('button', {type: 'button', value: team, title: name, onclick: () => {
-        if (state[key] === team) return;
-        state[key] = team; list(); changed();
-      }}, logo(team));
-      b.setAttribute('aria-label', name);
-      return b;
-    }));
+  $('noRecord').textContent = `${options.season}년 기록이 있는 선수만 고를 수 있습니다. 기록이 없는 선수는 예측할 근거가 없어 목록에 없습니다. 팀은 마지막으로 뛴 경기 기준입니다.`;
+
   for (const row of document.querySelectorAll('.lamps')) {
     const {key, name, max} = row.dataset;
     for (let n = 1; n <= Number(max); n++) {
-      const b = el('button', {type: 'button', onclick: () => { state[key] = state[key] === n ? n - 1 : n; refresh(); }});
+      const b = el('button', {type: 'button', onclick: () => { game[key] = game[key] === n ? n - 1 : n; refresh(); }});
       b.setAttribute('aria-label', `${name} ${n}`);
       row.append(b);
     }
   }
-  fill($('inning'), Array.from({length: 12}, (_, i) => [i + 1, `${i + 1}회`]));
-  fill($('order'), Array.from({length: 9}, (_, i) => [i + 1, `${i + 1}번`]));
-  fill($('prevPa'), Object.entries(PA));
-  for (const box of document.querySelectorAll('.seg[data-key]')) {
+  for (const box of document.querySelectorAll('#game .seg')) {
     const key = box.dataset.key;
     box.append(...box.dataset.options.split(',').map(o => {
       const [value, text] = o.split(':');
-      return el('button', {type: 'button', value, textContent: text,
-        onclick: () => { state[key] = /^\d$/.test(value) ? Number(value) : value; refresh(); }});
+      return el('button', {type: 'button', value, textContent: text, onclick: () => {
+        if (game[key] === value) return;
+        game[key] = value;
+        if (key === 'half') setStand();
+        refresh();
+      }});
     }));
   }
+  fill($('inning'), Array.from({length: LAST_INNING}, (_, i) => [i + 1, `${i + 1}회`]));
+  fill($('prevPa'), Object.entries(PA));
+  for (const id of ['order', 'fromAwayNext', 'fromHomeNext']) fill($(id), Array.from({length: 9}, (_, i) => [i, `${i + 1}번`]));
+  fill($('fromInning'), Array.from({length: LAST_INNING}, (_, i) => [i + 1, `${i + 1}회`]));
+  $('hits').append(...HIT.map(k => el('button', {type: 'button', value: k, textContent: PA[k], onclick: () => { finish(k); refresh(); }})));
   $('bases').append(...[1, 2, 3].map(n => el('button', {type: 'button',
-    onclick: () => { state.bases[n - 1] = !state.bases[n - 1]; refresh(); }}, el('span', {textContent: `${n}루`}))));
-  $('types').append(...Object.entries(options.types).map(([t, name]) => el('button', {type: 'button', value: t, textContent: name, onclick: () => { state.type = t; drawButtons(); }})));
+    onclick: () => { game.bases[n - 1] = !game.bases[n - 1]; refresh(); }}, el('span', {textContent: `${n}루`}))));
+  $('types').append(...Object.entries(options.types).map(([t, name]) => el('button', {type: 'button', value: t, textContent: name, onclick: () => { type = t; drawGame(); }})));
   $('results').append(...Object.entries(RESULTS).map(([r, name]) => el('button', {type: 'button', value: r, textContent: name, onclick: () => record(r)})));
-  $('pitcher').onchange = pitcherChanged;
-  $('batter').onchange = batterChanged;
-  for (const id of ['inning', 'order', 'prevPa', 'before', 'pitcherScore', 'batterScore']) $(id).oninput = refresh;
-  $('undo').onclick = () => { Object.assign(state, history.pop(), {type: null}); $('notice').textContent = ''; refresh(); };
-  $('clear').onclick = () => { Object.assign(state, {thrown: [], type: null, balls: 0, strikes: 0}); history = []; $('notice').textContent = ''; refresh(); };
-  listPitchers(); listBatters();
-  $('order').value = batter().order;
-  setStand();
-  $('app').hidden = false;
-  refresh();
+
+  $('inning').onchange = () => { game.inning = Number($('inning').value); refresh(); };
+  $('prevPa').onchange = () => { game.prevPa[batter().id] = $('prevPa').value; refresh(); };
+  $('before').oninput = () => { game.before[pitcher().id] = whole('before', 200); refresh(); };
+  for (const side of Object.keys(SIDES)) $(`${side}Score`).oninput = () => { game[side].score = whole(`${side}Score`, MAX_SCORE); refresh(); };
+  $('order').onchange = () => { remember(); batting().next = Number($('order').value); Object.assign(game, {balls: 0, strikes: 0}); setStand(); refresh(); };
+  $('flip').onclick = () => { remember(); flip(); type = null; setStand(); refresh(); };
+  $('intentional').onclick = () => { remember(); type = null; finish('walk'); refresh(); };
+  $('swap').onclick = openSwap;
+  $('swapSpot').onchange = listSwap;
+  $('swapPlayer').onchange = () => { $('swapOk').disabled = !$('swapPlayer').value; };
+  $('swapOk').onclick = doSwap;
+  $('retry').onclick = () => refresh();
+  window.addEventListener('online', () => { if (game && !$('failed').hidden) refresh(); });
+  $('nextBatter').onclick = () => endAtBat(false);
+  $('change').onclick = () => endAtBat(true);
+  $('undo').onclick = () => { game = history.pop(); type = null; refresh(); };
+  $('newGame').onclick = () => {
+    if (!confirm('지금 경기의 기록을 지우고 새 경기를 준비할까요? 고른 선수는 준비 화면에 남습니다.')) return;
+    clearTimeout(timer); request++;
+    game = null; history = []; type = null; checked = false;
+    $('setup').reset(); showFailure('');
+    drawSetup(); showScreen(); save();
+  };
+  $('setup').onsubmit = startGame;
+  load();
+  drawSetup();
+  showScreen();
+  if (game) refresh();
 }
+$('reload').onclick = start;
 start();
 </script>
 </body>

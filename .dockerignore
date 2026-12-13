@@ -1,0 +1,18 @@
+# 서버에 필요한 파일만 올린다
+*
+!Dockerfile
+!requirements-server.txt
+!clean.py
+!features.py
+!predictor.py
+!server.py
+!static
+!models
+models/*
+!models/pitch_model.txt
+!models/meta.json
+!data
+data/*
+!data/processed
+data/processed/*
+!data/processed/pitches.parquet

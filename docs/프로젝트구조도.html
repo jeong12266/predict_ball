@@ -172,13 +172,13 @@ footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--line);
 <h2>핵심 기능: 다음 공 예측하기</h2>
 <p class="desc">화면에서 상황을 고른 순간부터 확률이 보일 때까지의 순서입니다.</p>
 <ol class="steps">
-  <li><b>사용자가 투수, 타자, 상황을 고릅니다.</b>볼카운트와 주자는 전광판의 램프와 베이스를 눌러 바꿉니다.<br><span class="where o">🌐 화면 · static/index.html</span></li>
+  <li><b>사용자가 양 팀의 투수와 타순을 고르고 경기를 시작합니다.</b>중계와 다르면 전광판의 램프와 베이스를 눌러 볼카운트와 주자를 고칩니다.<br><span class="where o">🌐 화면 · static/index.html</span></li>
   <li><b>화면이 서버에 상황을 보냅니다.</b>예측 버튼은 따로 없고, 값을 바꾸면 자동으로 보냅니다.<br><span class="where o">🌐 화면 · static/index.html</span></li>
   <li><b>서버가 값을 확인합니다.</b>'볼 4개'처럼 있을 수 없는 값이나 기록이 없는 선수는 거절합니다.<br><span class="where s">🔒 서버 · server.py</span></li>
   <li><b>지난 기록과 합쳐 판단 재료를 만듭니다.</b>최근에 던진 구종의 비율, 이 타자와의 지난 대결 등 81가지입니다.<br><span class="where s">🔒 예측 계산기 · predictor.py, features.py</span></li>
   <li><b>모델이 구종 7개의 확률을 계산합니다.</b>포심, 투심·싱커, 커터, 슬라이더, 커브, 체인지업, 포크입니다.<br><span class="where s">🔒 예측 계산기 · models/pitch_model.txt</span></li>
   <li><b>화면이 확률을 막대로 보여줍니다.</b>가장 유력한 구종은 라임색으로 강조하고, 투수의 평소 비율과 비교합니다.<br><span class="where o">🌐 화면 · static/index.html</span></li>
-  <li><b>실제로 던진 공을 기록하면 2번부터 반복합니다.</b>입력한 내용은 저장하지 않으므로 새로고침하면 사라집니다.<br><span class="where o">🌐 화면 · static/index.html</span></li>
+  <li><b>던진 공의 구종과 결과를 누르면 2번부터 반복합니다.</b>타석이 끝나면 다음 타자로 넘어갑니다. 진행 중인 경기는 브라우저에 저장되어 새로고침해도 이어집니다.<br><span class="where o">🌐 화면 · static/index.html</span></li>
 </ol>
 
 <h2>미리 해두는 준비: 기록을 모델로 만들기</h2>
@@ -197,7 +197,7 @@ footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--line);
 <h2>알아두면 좋은 점</h2>
 <ul class="facts">
   <li><b>비밀 키와 유료 서비스가 없습니다.</b> 코드에서 비밀번호, 키, 요금이 생기는 서비스 연결을 찾지 못했습니다.</li>
-  <li><b>다른 컴퓨터에서는 접속할 수 없습니다.</b> 서버가 이 컴퓨터의 접속만 받도록 설정돼 있습니다(<code>server.py</code>).</li>
+  <li><b>다른 컴퓨터에서는 접속할 수 없습니다.</b> 서버가 기본으로 이 컴퓨터의 접속만 받습니다(<code>server.py</code>). 인터넷에 공개하는 설정은 <code>Dockerfile</code>에 따로 있고, 아직 공개하지 않았습니다.</li>
   <li><b>로그인이 없습니다.</b> 인터넷에 공개하면 주소를 아는 누구나 쓸 수 있습니다.</li>
   <li><b>방법을 고르는 실험 파일은 그림에서 뺐습니다.</b> <code>compare_models.py</code>, <code>retrain_monthly.py</code>, <code>pooled_model.py</code>는 어떤 예측 방법이 나은지 비교한 기록이며, 결과는 <code>results/</code>에 있습니다.</li>
 </ul>

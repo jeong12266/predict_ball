@@ -2,11 +2,12 @@
 다음 구종 예측 서버와 화면
 
 실행: python server.py  →  브라우저에서 http://127.0.0.1:8000
-이 컴퓨터에서만 접속할 수 있다.
+기본값으로는 이 컴퓨터에서만 접속할 수 있다. 배포할 때만 --host 0.0.0.0을 쓴다(Dockerfile).
 """
 from __future__ import annotations
 
 import argparse
+import os
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Literal
@@ -85,5 +86,7 @@ def predict(body: PredictRequest, request: Request) -> dict:
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--port", type=int, default=8000)
-    uvicorn.run(app, host="127.0.0.1", port=ap.parse_args().port)
+    ap.add_argument("--host", default="127.0.0.1")
+    ap.add_argument("--port", type=int, default=int(os.environ.get("PORT", 8000)))  # 배포 서비스는 PORT로 번호를 알려 준다
+    args = ap.parse_args()
+    uvicorn.run(app, host=args.host, port=args.port)

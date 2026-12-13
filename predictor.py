@@ -26,6 +26,11 @@ TYPE_NAMES = {"FF": "포심", "SI": "투심·싱커", "FC": "커터", "SL": "슬
 TEAM_NAMES = {"HH": "한화", "HT": "KIA", "KT": "KT", "LG": "LG", "LT": "롯데", "NC": "NC",
               "OB": "두산", "SK": "SSG", "SS": "삼성", "WO": "키움"}
 MEASURED = ["release_speed_kmh", "release_pos_y"] + TRAJECTORY
+# 예측과 선수 목록에 쓰는 열만 읽어 메모리를 아낀다
+COLUMNS = KEY + ["game_date", "season", "home_team", "away_team", "pitcher", "pitcher_name", "batter", "batter_name",
+                 "inning", "inning_topbot", "outs_when_up", "balls", "strikes", "on_1b", "on_2b", "on_3b", "home_score",
+                 "away_score", "stand", "order_position", "prev_pa_result", "pitch_type", "pitch_result", "is_target",
+                 "plate_x", "plate_z", "sz_top", "sz_bot", "release_pos_x"] + MEASURED
 RECENT = 200  # 구속과 궤적의 평소 값을 구할 최근 투구 수
 
 
@@ -70,7 +75,7 @@ class Predictor:
         # 경로에 한글이 있어도 읽히도록 파일 내용을 직접 넘긴다
         model = lgb.Booster(model_str=(models / "pitch_model.txt").read_text(encoding="utf-8"))
         meta = json.loads((models / "meta.json").read_text(encoding="utf-8"))
-        return cls(pd.read_parquet(data / "pitches.parquet"), model, meta)
+        return cls(pd.read_parquet(data / "pitches.parquet", columns=COLUMNS), model, meta)
 
     # ------------------------------------------------------------ 선수 목록
     def players(self) -> dict:
