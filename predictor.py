@@ -53,6 +53,19 @@ class Situation:
     thrown: list[tuple[str, str]] = field(default_factory=list)  # 이 투수가 오늘 던진 공: (구종, 결과)
 
 
+def throwing_hand(pitches: pd.DataFrame) -> pd.Series:
+    """투수별 던지는 손(R, L). 원본에 없어 추정하고, 알 수 없으면 빈 글자다.
+
+    포수 시점에서 공을 놓는 위치가 왼쪽(음수)이면 우투수다. 가운데에 가까우면 공이 휘는 방향으로 정한다.
+    포심, 투심, 체인지업, 포크는 던지는 손 쪽으로 휜다. 휘는 정도가 작으면(좌우 가속도 3ft/s² 미만) 정하지 않는다.
+    """
+    side = pitches.groupby("pitcher")["release_pos_x"].median()
+    arm_side = pitches[pitches["pitch_type"].isin(["FF", "SI", "CH", "FO"])]
+    curve = arm_side.groupby("pitcher")["ax"].median().reindex(side.index)
+    return pd.Series(np.select([side <= -0.5, side >= 0.5, curve <= -3, curve >= 3], ["R", "L", "R", "L"], ""),
+                     index=side.index)
+
+
 class Predictor:
     def __init__(self, pitches: pd.DataFrame, model: lgb.Booster, meta: dict):
         self.pitches, self.model, self.meta = pitches, model, meta
@@ -62,9 +75,7 @@ class Predictor:
         self.rows_by_batter = pitches.groupby("batter").indices
         pa = pitches.drop_duplicates(["game_pk", "at_bat_number"])
         self.at_bat = pa.groupby([pa["inning"].clip(upper=10), "inning_topbot"])["at_bat_number"].median()
-        # 포수 시점에서 공을 놓는 위치가 왼쪽(음수)이면 우투수다. 가운데에 가까우면 판단하지 않는다.
-        side = pitches.groupby("pitcher")["release_pos_x"].median()
-        self.hand = pd.Series(np.select([side <= -0.5, side >= 0.5], ["R", "L"], ""), index=side.index)
+        self.hand = throwing_hand(pitches)
 
     @classmethod
     def load(cls, data: Path = Path("data/processed"), models: Path = Path("models")) -> "Predictor":
