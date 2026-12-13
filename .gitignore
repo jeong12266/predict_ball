@@ -16,3 +16,6 @@ __pycache__/
 
 # 논문 PDF (저작권이 있어 공개하지 않음)
 *.pdf
+
+# 내 Google Cloud 프로젝트에 연결하는 실행 파일 (사람마다 다름)
+cloud.bat
