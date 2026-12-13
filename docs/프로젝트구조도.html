@@ -26,6 +26,12 @@ code { padding: 1px 6px; border-radius: 4px; background: #e9ede6; font: 13px/1.5
 .chip.open { border-color: var(--open); background: var(--open-bg); }
 .chip.safe { border-color: var(--safe); background: var(--safe-bg); }
 .chip.todo { border: 2px dashed var(--todo); font-size: 11px; }
+.chip.cloud { border: 2px dashed var(--open); font-size: 11px; line-height: 1.1; text-align: center; }
+.block.key { border: 2px solid var(--key); }
+.cloud-box { margin-top: 10px; padding: 10px 12px; border: 2px dashed var(--open); border-radius: 10px; background: #f7fbff; font-size: 14px; }
+.cloud-box b { color: #1f558c; }
+.routes { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+.routes .block h3 { font-size: 17px; }
 
 .zone { padding: 16px; border: 2px solid; border-radius: 16px; }
 .zone.open { border-color: var(--open); background: var(--open-bg); }
@@ -40,6 +46,8 @@ code { padding: 1px 6px; border-radius: 4px; background: #e9ede6; font: 13px/1.5
 .user { max-width: 420px; margin: 0 auto; text-align: center; }
 .todo-box { border: 2px dashed var(--todo); background: #fffaf0; }
 .tag { display: inline-block; margin-left: 6px; padding: 0 8px; border: 1px dashed var(--todo); border-radius: 5px; color: var(--todo); font-size: 13px; font-weight: 700; }
+.route { display: grid; min-width: 0; }
+.routes .arrow { min-height: 46px; }
 .side { display: grid; grid-template-columns: minmax(0, 1fr) 148px minmax(0, 240px); align-items: center; }
 .side > :last-child dl { grid-template-columns: minmax(0, 1fr); gap: 0; } .side > :last-child dd { margin-bottom: 8px; }
 
@@ -70,7 +78,7 @@ ol.steps { margin: 18px 0 0; padding: 0; list-style: none; counter-reset: s; }
 ul.facts { margin: 14px 0 0; padding-left: 22px; } .facts li { margin-bottom: 8px; }
 footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
 @media (max-width: 720px) {
-  .side { grid-template-columns: minmax(0, 1fr); }
+  .side, .routes { grid-template-columns: minmax(0, 1fr); }
   .flat { flex-direction: column; }
   .flat::after { flex: none; width: 2px; height: 16px; }
   .flat::before { border: 7px solid transparent; border-bottom: 10px solid var(--ink); border-top: 0; }
@@ -88,25 +96,26 @@ footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--line);
 <body>
 <main>
 <h1>NextPitch는 이렇게 돌아갑니다</h1>
-<p class="desc">투수와 경기 상황을 고르면, 다음에 던질 구종의 확률을 보여주는 서비스입니다. 지금은 <b>이 컴퓨터 안에서만</b> 열립니다.</p>
+<p class="desc">야구 중계를 보며 상황을 입력하면, 투수가 다음에 던질 구종의 확률을 보여주는 서비스입니다. 같은 프로그램을 <b>이 컴퓨터</b>에서 직접 켜거나, <b>Google Cloud</b>에 올려 둔 서버에 연결해서 씁니다. 두 방법 모두 지금은 본인만 쓸 수 있습니다.</p>
 
 <section class="legend" aria-label="범례">
   <h2>그림 읽는 법</h2>
-  <div><span class="chip key">🔑</span><span><b>비밀 키가 쓰이는 곳</b> (빨간 테두리)<br>이 프로젝트에는 없습니다.</span></div>
-  <div><span class="chip">💰</span><span><b>쓴 만큼 요금이 생길 수 있는 곳</b><br>이 프로젝트에는 없습니다.</span></div>
+  <div><span class="chip key">🔑</span><span><b>비밀 정보가 쓰이는 곳</b> (빨간 테두리)<br>코드에는 비밀 키가 없고, Google Cloud에 연결할 때 이 컴퓨터에 저장된 Google 로그인 정보를 씁니다.</span></div>
+  <div><span class="chip">💰</span><span><b>쓴 만큼 요금이 생길 수 있는 곳</b><br>Google Cloud에 올린 서버와 서버 이미지 보관입니다.</span></div>
   <div><span class="chip open">🌐</span><span><b>브라우저에 공개되는 영역</b><br>화면을 연 사람이 내용을 볼 수 있습니다.</span></div>
   <div><span class="chip safe">🔒</span><span><b>서버 안쪽 영역</b><br>화면을 연 사람에게 직접 보이지 않습니다.</span></div>
   <div><span class="chip todo">미확인</span><span><b>점선 박스</b><br>코드만으로는 확인하지 못한 부분입니다.</span></div>
+  <div><span class="chip cloud">코드 밖</span><span><b>Google Cloud 화면에서 바꾸는 설정</b><br>코드 파일에 없어 언제든 바뀔 수 있습니다. 적힌 값은 2026년 12월 13일에 명령으로 확인한 것입니다.</span></div>
 </section>
 
 <h2 style="margin-top:0">전체 구조</h2>
 <p class="desc" style="margin-bottom:18px">위에서 아래로 요청이 가고, 아래에서 위로 답이 돌아옵니다.</p>
 
-<div class="block user"><h3>👤 사용자</h3><p>브라우저로 <code>http://127.0.0.1:8000</code>을 엽니다.</p></div>
+<div class="block user"><h3>👤 사용자</h3><p>브라우저로 화면을 엽니다.<br><code>start.bat</code>이면 <code>http://127.0.0.1:8000</code>,<br><code>cloud.bat</code>이면 <code>http://127.0.0.1:8080</code>입니다.</p></div>
 
 <div class="arrows">
-  <div class="arrow"><span>고른 투수, 타자, 볼카운트,<br>던진 공 기록</span><i></i></div>
-  <div class="arrow up"><span>구종별 확률 막대,<br>선수 사진</span><i></i></div>
+  <div class="arrow"><span>타순, 던진 공의<br>구종과 결과, 주자, 점수</span><i></i></div>
+  <div class="arrow up"><span>구종별 확률 막대,<br>선수 사진과 구단 로고</span><i></i></div>
 </div>
 
 <section class="zone open">
@@ -114,11 +123,12 @@ footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--line);
   <div class="side">
     <div class="block">
       <h3>화면 (프론트엔드)</h3>
-      <p class="does">상황을 입력받고 예측 결과를 막대로 그립니다.</p>
+      <p class="does">경기 준비 화면에서 양 팀 선수를 고르고, 경기 화면에서 던진 공을 입력받아 예측을 막대로 그립니다.</p>
       <dl>
         <dt>쓰는 기술</dt><dd>HTML, CSS, JavaScript<small>웹 화면의 뼈대, 꾸밈, 움직임을 만드는 기본 언어입니다.</small></dd>
         <dt>대표 파일</dt><dd><code>static/index.html</code></dd>
-        <dt>이미지</dt><dd><code>static/images/</code><small>선수 사진과 구단 로고입니다.</small></dd>
+        <dt>이미지</dt><dd><code>static/images/</code><small>선수 사진과 구단 로고입니다. GitHub에는 올리지 않지만, Google Cloud 서버에는 함께 올라가 있습니다.</small></dd>
+        <dt>경기 저장</dt><dd>브라우저 저장소<small>진행 중인 경기를 이 브라우저 안에만 저장합니다. 서버나 데이터베이스에는 저장하지 않습니다. 주소(8000, 8080)마다 따로 저장됩니다.</small></dd>
       </dl>
     </div>
     <div class="flat"><span>글자 모양<br>(글꼴 파일)</span></div>
@@ -131,13 +141,45 @@ footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--line);
   </div>
 </section>
 
+<div class="arrows one"><div class="arrow"><span>경기 상황 <code>/api/predict</code> · 선수 목록 <code>/api/options</code></span><i></i></div></div>
+
+<h3 style="text-align:center;margin:4px 0 12px">서버까지 가는 길은 두 가지입니다</h3>
+<div class="routes">
+  <div class="route">
+  <div class="block">
+    <h3>① 이 컴퓨터에서 직접 (<code>start.bat</code>)</h3>
+    <p class="does">이 컴퓨터에서 서버를 켭니다. 다른 기기에서는 접속할 수 없습니다. 요금이 없습니다.</p>
+    <dl><dt>대표 파일</dt><dd><code>start.bat</code>, <code>server.py</code></dd></dl>
+  </div>
+  <div class="arrow"><span>바로 전달</span><i></i></div>
+  <div class="block"><h3>이 컴퓨터의 서버</h3><p class="does">아래 🔒 영역 전체가 이 컴퓨터에서 돌아갑니다.</p></div>
+  </div>
+  <div class="route">
+  <div class="block key">
+    <h3>🔑💰 ② Google Cloud에 연결 (<code>cloud.bat</code>)</h3>
+    <p class="does">이 컴퓨터에 저장된 Google 로그인 정보로 Google Cloud의 서버에 연결합니다. 창을 닫으면 연결이 끊깁니다.</p>
+    <dl>
+      <dt>쓰는 기술</dt><dd>Google Cloud CLI<small>이 컴퓨터에서 Google Cloud에 명령을 보내는 프로그램입니다.</small></dd>
+      <dt>대표 파일</dt><dd><code>cloud.bat</code><small>내 프로젝트 이름이 들어 있어 GitHub에는 올리지 않습니다.</small></dd>
+    </dl>
+  </div>
+  <div class="arrow"><span>Google 로그인으로 확인한 요청</span><i></i></div>
+  <div class="block">
+    <h3>💰 Google Cloud Run</h3>
+    <p class="does">아래 🔒 영역과 같은 프로그램을 Google의 서울 지역 컴퓨터에서 돌립니다. 쓰는 동안만 켜지고, 한동안 접속이 없으면 쉽니다.</p>
+    <dl><dt>설정 파일</dt><dd><code>Dockerfile</code>, <code>.gcloudignore</code><small>서버에 무엇을 설치하고 어떤 파일을 올릴지 정합니다.</small></dd></dl>
+    <div class="cloud-box"><b>코드 밖 설정</b> · 비공개(Google Cloud 권한이 있는 사람만 접속), 서버 최대 1대, 메모리 2GB, 월 5,000원 비용 알림(메일만 보내고 서버를 멈추지는 않음)</div>
+  </div>
+  </div>
+</div>
+
 <div class="arrows">
-  <div class="arrow"><span>경기 상황<br><code>/api/predict</code></span><i></i></div>
+  <div class="arrow"><span>경기 상황</span><i></i></div>
   <div class="arrow up"><span>구종 7개의 확률,<br>선수 목록</span><i></i></div>
 </div>
 
 <section class="zone safe">
-  <p class="name">🔒 서버 안쪽 영역</p>
+  <p class="name">🔒 서버 안쪽 영역 (두 방법 모두 같은 프로그램)</p>
   <div class="block">
     <h3>서버 (백엔드)</h3>
     <p class="does">화면의 요청을 받아 값이 올바른지 확인하고 답을 돌려줍니다.</p>
@@ -161,28 +203,29 @@ footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--line);
   <div class="arrows one"><div class="arrow up"><span>지난 투구 기록, 배운 규칙<br>(서버를 켤 때 한 번 읽음)</span><i></i></div></div>
   <div class="block">
     <h3>저장된 파일</h3>
-    <p class="does">예측에 필요한 기록과 규칙을 보관합니다. 데이터베이스 프로그램 없이 파일로만 저장합니다.</p>
+    <p class="does">예측에 필요한 기록과 규칙을 보관합니다. 데이터베이스 프로그램 없이 파일로만 저장하고, Google Cloud 서버에도 같은 파일이 함께 올라가 있습니다.</p>
     <dl>
       <dt>투구 기록</dt><dd><code>data/processed/pitches.parquet</code><small>2023~2026년 투구 882,451개입니다. parquet은 큰 표를 작게 저장하는 파일 형식입니다.</small></dd>
       <dt>배운 규칙</dt><dd><code>models/pitch_model.txt</code><small>이런 파일을 '모델'이라고 부릅니다.</small></dd>
+      <dt>투수 손</dt><dd><code>predictor.py</code><small>원본에 없어 공을 놓는 위치와 휘는 방향으로 추정합니다. 화면 표시와 타석 위치 기본값에만 씁니다.</small></dd>
     </dl>
   </div>
 </section>
 
 <h2>핵심 기능: 다음 공 예측하기</h2>
-<p class="desc">화면에서 상황을 고른 순간부터 확률이 보일 때까지의 순서입니다.</p>
+<p class="desc">경기를 시작한 순간부터 확률이 보일 때까지의 순서입니다.</p>
 <ol class="steps">
   <li><b>사용자가 양 팀의 투수와 타순을 고르고 경기를 시작합니다.</b>중계와 다르면 전광판의 램프와 베이스를 눌러 볼카운트와 주자를 고칩니다.<br><span class="where o">🌐 화면 · static/index.html</span></li>
-  <li><b>화면이 서버에 상황을 보냅니다.</b>예측 버튼은 따로 없고, 값을 바꾸면 자동으로 보냅니다.<br><span class="where o">🌐 화면 · static/index.html</span></li>
+  <li><b>화면이 서버에 상황을 보냅니다.</b>예측 버튼은 따로 없고, 공을 입력하거나 값을 바꾸면 자동으로 보냅니다. 서버가 응답하지 않으면 입력은 그대로 두고 다시 시도 버튼을 보여줍니다.<br><span class="where o">🌐 화면 · static/index.html</span></li>
   <li><b>서버가 값을 확인합니다.</b>'볼 4개'처럼 있을 수 없는 값이나 기록이 없는 선수는 거절합니다.<br><span class="where s">🔒 서버 · server.py</span></li>
   <li><b>지난 기록과 합쳐 판단 재료를 만듭니다.</b>최근에 던진 구종의 비율, 이 타자와의 지난 대결 등 81가지입니다.<br><span class="where s">🔒 예측 계산기 · predictor.py, features.py</span></li>
   <li><b>모델이 구종 7개의 확률을 계산합니다.</b>포심, 투심·싱커, 커터, 슬라이더, 커브, 체인지업, 포크입니다.<br><span class="where s">🔒 예측 계산기 · models/pitch_model.txt</span></li>
   <li><b>화면이 확률을 막대로 보여줍니다.</b>가장 유력한 구종은 라임색으로 강조하고, 투수의 평소 비율과 비교합니다.<br><span class="where o">🌐 화면 · static/index.html</span></li>
-  <li><b>던진 공의 구종과 결과를 누르면 2번부터 반복합니다.</b>타석이 끝나면 다음 타자로 넘어갑니다. 진행 중인 경기는 브라우저에 저장되어 새로고침해도 이어집니다.<br><span class="where o">🌐 화면 · static/index.html</span></li>
+  <li><b>던진 공의 구종과 결과를 누르면 2번부터 반복합니다.</b>타석이 끝나면 주자, 아웃, 점수를 제안하고, 확인하면 다음 타자로 넘어갑니다. 세 번째 아웃이면 공수가 바뀝니다. 진행 중인 경기는 브라우저에 저장되어 새로고침해도 이어집니다.<br><span class="where o">🌐 화면 · static/index.html</span></li>
 </ol>
 
 <h2>미리 해두는 준비: 기록을 모델로 만들기</h2>
-<p class="desc">화면을 쓸 때마다 하는 일이 아닙니다. 새 투구 기록이 생겼을 때 사람이 직접 실행합니다.</p>
+<p class="desc">화면을 쓸 때마다 하는 일이 아닙니다. 새 투구 기록이 생기거나 코드를 바꿨을 때 사람이 직접 실행합니다.</p>
 <div class="prep">
   <div class="block todo-box"><h3>Hugging Face 공개 데이터 <span class="tag">미확인</span></h3>
     <p>Hugging Face는 데이터와 AI 모델을 공유하는 사이트입니다. 안내 문서에는 여기서 받는다고 적혀 있지만, 자동으로 내려받는 코드는 없습니다.</p></div>
@@ -192,16 +235,19 @@ footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--line);
   <div class="block"><h3>2. 판단 재료 만들기</h3><p class="does">공을 던지기 전에 알 수 있는 정보만으로 81가지 재료를 만듭니다.</p><code>features.py</code></div>
   <div class="arrow"><span>판단 재료와 실제 구종</span><i></i></div>
   <div class="block"><h3>3. 모델 학습</h3><p class="does">기록에서 규칙을 배워 모델 파일로 저장합니다. 예측 서버가 이 파일을 씁니다.</p><code>train_final.py</code></div>
+  <div class="arrow"><span>서버 코드, 모델, 투구 기록, 화면과 이미지</span><i></i></div>
+  <div class="block key"><h3>🔑💰 4. Google Cloud에 올리기</h3><p class="does">Google 로그인 상태에서 배포 명령을 실행하면, Google이 서버 이미지를 만들어 보관하고 Cloud Run에서 실행합니다. 코드를 바꾸면 다시 올려야 Google Cloud 서버에 반영됩니다. 이미지 보관에도 요금이 생길 수 있습니다.</p><code>Dockerfile</code> <code>docs/배포안내.md</code></div>
 </div>
 
 <h2>알아두면 좋은 점</h2>
 <ul class="facts">
-  <li><b>비밀 키와 유료 서비스가 없습니다.</b> 코드에서 비밀번호, 키, 요금이 생기는 서비스 연결을 찾지 못했습니다.</li>
-  <li><b>다른 컴퓨터에서는 접속할 수 없습니다.</b> 서버가 기본으로 이 컴퓨터의 접속만 받습니다(<code>server.py</code>). 인터넷에 공개하는 설정은 <code>Dockerfile</code>에 따로 있고, 아직 공개하지 않았습니다.</li>
-  <li><b>로그인이 없습니다.</b> 인터넷에 공개하면 주소를 아는 누구나 쓸 수 있습니다.</li>
+  <li><b>코드에는 비밀 키가 없습니다.</b> Google Cloud에 연결할 때 쓰는 Google 로그인 정보는 프로젝트 폴더가 아니라 이 컴퓨터의 사용자 폴더에 저장됩니다. 이 컴퓨터를 남이 쓰면 그 사람도 내 Google Cloud를 다룰 수 있습니다.</li>
+  <li><b>요금은 Google Cloud 쪽에서만 생깁니다.</b> 쓴 만큼 계산되고 매달 무료 사용량이 있습니다. 비용 알림은 메일만 보내므로, 사용액이 이상하면 <code>docs/배포안내.md</code>의 "공개를 멈추려면"을 따르세요.</li>
+  <li><b>지금은 본인만 쓸 수 있습니다.</b> 이 컴퓨터의 서버는 이 컴퓨터의 접속만 받고(<code>server.py</code>), Google Cloud 서버는 비공개로 설정했습니다. 그래서 휴대폰에서는 아직 쓸 수 없습니다.</li>
+  <li><b>서비스 자체의 로그인 기능은 없습니다.</b> Google Cloud 서버를 공개로 바꾸면 주소를 아는 누구나 쓸 수 있고, 선수 사진과 구단 로고도 함께 공개됩니다.</li>
   <li><b>방법을 고르는 실험 파일은 그림에서 뺐습니다.</b> <code>compare_models.py</code>, <code>retrain_monthly.py</code>, <code>pooled_model.py</code>는 어떤 예측 방법이 나은지 비교한 기록이며, 결과는 <code>results/</code>에 있습니다.</li>
 </ul>
-<footer>2026년 12월 13일의 코드를 읽고 만들었습니다. 코드가 바뀌면 이 그림도 다시 만들어야 합니다.</footer>
+<footer>2026년 12월 13일의 코드와 Google Cloud 설정을 확인하고 고쳤습니다. 코드가 바뀌면 이 그림도 다시 만들어야 합니다.</footer>
 </main>
 </body>
 </html>
