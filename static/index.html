@@ -340,8 +340,9 @@ const HIT = ['field_out', 'single', 'double', 'triple', 'home_run', 'double_play
 const FREE = ['walk', 'hit_by_pitch'];  // 아웃 없이 1루로 나가는 결과
 const SIDES = {away: '원정팀', home: '홈팀'};
 const LAST_INNING = 15, MAX_SCORE = 50, SHOWN = 10, UNDO = 30, WAIT = 20000, STORE = 'nextpitch-v1';
-// 평소보다 높아진 구종 표시: 예측이 10% 이상이고, 평소의 1.5배 이상이면서 5%p 이상 높을 때
-const UP_MIN = 0.10, UP_RATIO = 1.5, UP_GAP = 0.05;
+// 평소보다 높아진 구종 표시: 예측이 10% 이상이고, 평소보다 5%p 이상 높으면서 1.5배 이상이거나 10%p 이상 높을 때
+// 10%p 조건은 보조 구종이 흔한 투수(예: 슬라이더 평소 35%)도 표시되게 한다. 1.5배만 쓰면 52.5%가 되어야 한다.
+const UP_MIN = 0.10, UP_RATIO = 1.5, UP_GAP = 0.05, UP_BIG = 0.10;
 
 let options, players = {}, timer, request = 0;
 // 준비 화면에서 고른 선수
@@ -679,7 +680,7 @@ function draw(data, p) {
     bar.style.width = `${v / scale * 100}%`;
     mark.style.left = `calc(${usual[t] / scale * 100}% - 1px)`;
     const diff = (v - usual[t]) * 100;
-    const up = v >= UP_MIN && v >= usual[t] * UP_RATIO && v - usual[t] >= UP_GAP;
+    const up = v >= UP_MIN && v - usual[t] >= UP_GAP && (v >= usual[t] * UP_RATIO || v - usual[t] >= UP_BIG);
     return el('div', {className: (i ? 'row' : 'row top') + (up ? ' up' : ''), title: `${options.types[t]}: 예측 ${percent(v)}, 평소 ${percent(usual[t])} (${diff >= 0 ? '+' : '−'}${Math.abs(diff).toFixed(1)}%p)`},
       el('span', {textContent: options.types[t] + (up ? ' ↑' : '')}), el('div', {className: 'plot'}, bar, mark), el('span', {textContent: percent(v)}), el('span', {textContent: percent(usual[t])}));
   }));
