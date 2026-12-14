@@ -141,6 +141,7 @@ summary { width: fit-content; cursor: pointer; color: var(--light-2); }
 .fill { position: absolute; left: 0; top: 7px; height: 16px; border-radius: 0 4px 4px 0; background: #738174; transition: width .2s; }
 .top .fill { background: var(--lime); }
 .usual { position: absolute; top: 3px; width: 2px; height: 24px; background: var(--light); box-shadow: 0 0 0 1.5px var(--panel); }
+.up > :first-child { color: var(--strike); font-weight: 800; white-space: nowrap; }
 .key { display: inline-block; width: 2px; height: 14px; margin: 0 6px 0 2px; background: var(--light); vertical-align: -2px; }
 .stale { opacity: .5; }
 
@@ -339,6 +340,8 @@ const HIT = ['field_out', 'single', 'double', 'triple', 'home_run', 'double_play
 const FREE = ['walk', 'hit_by_pitch'];  // 아웃 없이 1루로 나가는 결과
 const SIDES = {away: '원정팀', home: '홈팀'};
 const LAST_INNING = 15, MAX_SCORE = 50, SHOWN = 10, UNDO = 30, WAIT = 20000, STORE = 'nextpitch-v1';
+// 평소보다 높아진 구종 표시: 예측이 10% 이상이고, 평소의 1.5배 이상이면서 5%p 이상 높을 때
+const UP_MIN = 0.10, UP_RATIO = 1.5, UP_GAP = 0.05;
 
 let options, players = {}, timer, request = 0;
 // 준비 화면에서 고른 선수
@@ -676,10 +679,11 @@ function draw(data, p) {
     bar.style.width = `${v / scale * 100}%`;
     mark.style.left = `calc(${usual[t] / scale * 100}% - 1px)`;
     const diff = (v - usual[t]) * 100;
-    return el('div', {className: i ? 'row' : 'row top', title: `${options.types[t]}: 예측 ${percent(v)}, 평소 ${percent(usual[t])} (${diff >= 0 ? '+' : '−'}${Math.abs(diff).toFixed(1)}%p)`},
-      el('span', {textContent: options.types[t]}), el('div', {className: 'plot'}, bar, mark), el('span', {textContent: percent(v)}), el('span', {textContent: percent(usual[t])}));
+    const up = v >= UP_MIN && v >= usual[t] * UP_RATIO && v - usual[t] >= UP_GAP;
+    return el('div', {className: (i ? 'row' : 'row top') + (up ? ' up' : ''), title: `${options.types[t]}: 예측 ${percent(v)}, 평소 ${percent(usual[t])} (${diff >= 0 ? '+' : '−'}${Math.abs(diff).toFixed(1)}%p)`},
+      el('span', {textContent: options.types[t] + (up ? ' ↑' : '')}), el('div', {className: 'plot'}, bar, mark), el('span', {textContent: percent(v)}), el('span', {textContent: percent(usual[t])}));
   }));
-  $('legend').replaceChildren(el('span', {className: 'key'}), `평소: ${options.season}년에 이 투수가 던진 비율`);
+  $('legend').replaceChildren(el('span', {className: 'key'}), `평소: ${options.season}년에 이 투수가 던진 비율 · ↑ 평소보다 높음`);
 }
 
 // ---------------------------------------------------------------- 시작
