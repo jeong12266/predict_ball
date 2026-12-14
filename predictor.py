@@ -8,6 +8,8 @@ features.py의 build_features를 그대로 실행한다.
   - 직전 공의 구속과 궤적: 그 투수가 최근 던진 같은 구종의 중앙값
   - 직전 공의 위치: 모름
   - 경기 내 타석 번호: 같은 이닝·초/말의 중앙값
+
+모델 확률은 학습 기록의 구종 비율^PRIOR_ALPHA로 나눠 흔한 구종(포심) 쏠림을 줄인다(README.md, prior_adjust.py).
 """
 from __future__ import annotations
 
@@ -32,6 +34,9 @@ COLUMNS = KEY + ["game_date", "season", "home_team", "away_team", "pitcher", "pi
                  "away_score", "stand", "order_position", "prev_pa_result", "pitch_type", "pitch_result", "is_target",
                  "plate_x", "plate_z", "sz_top", "sz_bot", "release_pos_x"] + MEASURED
 RECENT = 200  # 구속과 궤적의 평소 값을 구할 최근 투구 수
+# 흔한 구종 보정의 세기. 0이면 모델 그대로. prior_adjust.py로 2026년 4~5월에서 골랐다.
+# 6월 이후 평가: 정확도 −0.6%p, 구종별 재현율 평균 +6.0%p, 포심 예측 비율 58% → 43%
+PRIOR_ALPHA = 0.2
 
 
 @dataclass
@@ -51,6 +56,12 @@ class Situation:
     prev_pa_result: str = "none"
     pitches_before: int = 0     # thrown에 넣지 않은 오늘 투구 수
     thrown: list[tuple[str, str]] = field(default_factory=list)  # 이 투수가 오늘 던진 공: (구종, 결과)
+
+
+def adjust_for_prior(prob: np.ndarray, prior: np.ndarray, alpha: float) -> np.ndarray:
+    """흔한 구종일수록 확률을 많이 깎고 합이 1이 되게 다시 나눈다. prob은 (구종 수,) 또는 (투구 수, 구종 수)."""
+    out = prob / np.clip(prior, 1e-3, None) ** alpha  # 비율이 0인 구종에서 나눗셈이 터지지 않게 막는다
+    return out / out.sum(axis=-1, keepdims=True)
 
 
 def throwing_hand(pitches: pd.DataFrame) -> pd.Series:
@@ -76,6 +87,9 @@ class Predictor:
         pa = pitches.drop_duplicates(["game_pk", "at_bat_number"])
         self.at_bat = pa.groupby([pa["inning"].clip(upper=10), "inning_topbot"])["at_bat_number"].median()
         self.hand = throwing_hand(pitches)
+        # 최종 모델이 학습한 기록과 같은 예측 대상 투구로 리그 구종 비율을 구한다
+        share = pitches.loc[pitches["is_target"], "pitch_type"].value_counts(normalize=True)
+        self.prior = share.reindex(PITCH_TYPES, fill_value=0).to_numpy()
 
     @classmethod
     def load(cls, data: Path = Path("data/processed"), models: Path = Path("models")) -> "Predictor":
@@ -155,6 +169,6 @@ class Predictor:
         for c in x:
             x[c] = pd.Categorical(x[c].astype(object), categories=self.meta["categories"][c]) \
                 if c in self.meta["categories"] else x[c].astype("float32")
-        prob = self.model.predict(x)[0]
+        prob = adjust_for_prior(self.model.predict(x)[0], self.prior, PRIOR_ALPHA)
         return {"probabilities": {t: round(float(p), 4) for t, p in zip(PITCH_TYPES, prob)},
                 "pitch_count": int(row["pitch_count"].iloc[0]), "matchup_pitches": int(row["matchup_n"].fillna(0).iloc[0])}
