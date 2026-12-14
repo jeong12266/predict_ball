@@ -76,15 +76,42 @@ button[aria-pressed=true], button[aria-pressed=true]:hover { border-color: var(-
 .middle .park { min-height: 22px; color: var(--body); font-size: 14px; font-weight: 700; line-height: 1.4; }
 .middle .park:empty::before { content: "홈팀 구장"; color: var(--muted); font-size: 12px; font-weight: 400; }
 .middle b { font-size: 30px; font-weight: 900; letter-spacing: -1px; }
+/* 선수 배치: [원정 선수][원정 타순][홈 타순][홈 선수] */
+.lineup { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.2fr);
+  grid-template-areas: "away-pool away-order home-order home-pool"; gap: 14px; }
+.lineup > .panel > h2 { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 54px; padding: 10px 14px; }
+.order h2 img, .order h2 span.mark { width: 30px; height: 30px; object-fit: contain; }
+.order h2 > span { display: inline-flex; align-items: center; gap: 8px; }
+.switch { display: flex; padding: 2px; border-radius: 8px; background: var(--well); }
+.switch button, .dark .switch button:not([aria-pressed=true]), .switch button:not([aria-pressed=true]) { min-height: 30px; padding: 0 10px; border: 0; background: none; color: var(--light-2); font-size: 12px; }
+.switch button[aria-pressed=true], .dark .switch button[aria-pressed=true] { border-radius: 6px; background: var(--lime); color: var(--ink); font-weight: 800; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px; padding: 12px; max-height: 620px; overflow-y: auto; }
+.card { display: grid; justify-items: center; gap: 4px; min-height: 0; padding: 8px 4px; cursor: grab; touch-action: manipulation; }
+.card .photo { width: 52px; height: 64px; font-size: 20px; }
+.card strong { font-size: 13px; font-weight: 700; line-height: 1.25; text-align: center; word-break: keep-all; }
+.card small { color: var(--muted); font-size: 11px; line-height: 1.2; }
+.card.used { opacity: .4; }
+.card[aria-pressed=true] small { color: var(--ink); }
+.slots { display: grid; gap: 6px; padding: 12px; }
+.slotrow { display: grid; grid-template-columns: 30px minmax(0, 1fr) 28px; align-items: center; gap: 6px; }
+.slotrow > b { color: var(--muted); font-size: 13px; text-align: center; }
+.slotrow.pitch { margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--line); }
+.slot { display: grid; grid-template-columns: 34px minmax(0, 1fr); align-items: center; gap: 8px; min-height: 48px; padding: 4px 8px; text-align: left; border-style: dashed; }
+.slot.filled { border-style: solid; }
+.slot .photo { width: 34px; height: 42px; border-radius: 6px; font-size: 14px; }
+.slot span { overflow: hidden; color: var(--muted); font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+.slot.filled span { color: var(--ink); font-weight: 700; }
+.slot.target { border-color: var(--focus); background: #eef7e4; }
+.slot.over { border-color: var(--focus); border-style: solid; background: #dff0cc; }
+.slot[aria-invalid=true] { border-color: var(--error); background: #fff0ed; }
+.clear { min-height: 28px; width: 28px; padding: 0; border: 0; background: none; color: var(--muted); font-size: 16px; }
+.empty { padding: 18px 14px; color: var(--muted); font-size: 13px; }
+.hint { margin-top: 8px; text-align: center; }
 .profile { display: flex; align-items: center; gap: 14px; margin-top: 14px; }
 .photo { flex: none; display: grid; place-items: center; overflow: hidden; width: 75px; height: 94px; border: 1px solid var(--line); border-radius: 8px; background: #eef2eb; color: var(--body); font-size: 28px; font-weight: 800; }
 .photo img { width: 100%; height: 100%; object-fit: cover; }
 .profile strong { display: block; font-size: 19px; font-weight: 800; line-height: 1.35; }
 
-.spot { display: grid; grid-template-columns: 34px 36px minmax(0, 1fr); align-items: center; gap: 10px; padding: 5px 0; }
-.spot label { margin: 0; }
-.spot .photo { width: 36px; height: 44px; border-radius: 6px; font-size: 15px; }
-.spot:nth-child(2) { margin-bottom: 8px; padding-bottom: 13px; border-bottom: 1px solid var(--line); }
 select[aria-invalid=true] { border-color: var(--error); background: #fff0ed; }
 .midgame { max-width: 560px; margin: 20px auto 0; padding: 14px 22px; }
 .midgame details { margin: 0; }
@@ -169,6 +196,17 @@ summary { width: fit-content; cursor: pointer; color: var(--light-2); }
   .topbar div { height: 60px; padding: 0 16px; }
   .intro { padding: 22px 20px; }
   .layout { grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 16px; }
+  .lineup { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "away-order away-pool" "home-order home-pool"; gap: 10px; }
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 8px; max-height: 560px; }
+  .card .photo { width: 40px; height: 50px; font-size: 16px; }
+  .slots { padding: 8px; }
+  .slotrow { grid-template-columns: 22px minmax(0, 1fr) 24px; gap: 4px; }
+  .slot { grid-template-columns: 28px minmax(0, 1fr); gap: 6px; padding: 3px 6px; }
+  .slot .photo { width: 28px; height: 35px; }
+  .clear { width: 24px; }
+  .lineup > .panel > h2 { min-height: 46px; padding: 8px; font-size: 14px; }
+  .switch button, .dark .switch button:not([aria-pressed=true]), .switch button:not([aria-pressed=true]) { min-height: 28px; padding: 0 7px; }
+  .order h2 .sub { display: none; }
   .play { grid-template-areas: "result" "record" "board"; }
   .matchup { grid-template-columns: minmax(0, 1fr) auto; padding: 14px 16px; }
   .duel { grid-row: 2; grid-column: 1 / -1; }
@@ -233,7 +271,8 @@ summary { width: fit-content; cursor: pointer; color: var(--light-2); }
       <p>양 팀의 투수와 1~9번 타자를 고르면 첫 공부터 예측합니다.</p>
     </section>
     <section class="panel vs" id="vs"></section>
-    <div class="layout" id="sides"></div>
+    <div class="layout lineup" id="sides"></div>
+    <p class="sub hint" id="placeHint">선수 카드를 끌어다 번호 칸에 놓거나, 카드를 누른 뒤 칸을 누르세요. 칸끼리 끌면 순서가 바뀝니다.</p>
     <section class="panel midgame">
       <details id="midgame">
         <summary>경기 중간부터 시작하기</summary>
@@ -406,24 +445,93 @@ function choices(team, spot) {
     return [p.id, extra ? `${p.name} (${extra})` : p.name];
   });
 }
-function drawSide(side) {
-  const s = lineup[side], other = lineup[side === 'away' ? 'home' : 'away'];
-  const rows = spots.map(([spot, name]) => {
-    const id = `${side}-${spot}`;
-    const select = el('select', {id, disabled: !s.team});
-    fill(select, [['', s.team ? '선택' : '팀을 먼저 고르세요'], ...choices(s.team, spot)]);
-    select.value = chosen(side, spot);
-    const row = el('div', {className: 'spot'}, el('label', {htmlFor: id, textContent: name}), photo(players[select.value]), select);
-    select.onchange = () => {
-      if (spot === 'pitcher') s.pitcher = select.value; else s.batters[spot] = select.value;
-      row.children[1].replaceWith(photo(players[select.value]));
-      showProblems();
-      save();
-    };
-    return row;
+// 선수 배치: 카드를 칸으로 끌어 놓거나(마우스), 카드를 누른 뒤 칸을 누른다(휴대폰, 키보드)
+const showing = {away: 'batter', home: 'batter'};  // 선수 칸에 보이는 목록
+let held = null;  // 지금 집은 선수 {side, kind, id} 또는 칸 {side, spot}
+const kindOf = spot => spot === 'pitcher' ? 'pitcher' : 'batter';
+const sideName = side => side === 'away' ? 'AWAY' : 'HOME';
+
+function place(side, spot, from) {
+  const s = lineup[side];
+  const get = k => k === 'pitcher' ? s.pitcher : s.batters[k];
+  const set = (k, v) => { if (k === 'pitcher') s.pitcher = v; else s.batters[k] = v; };
+  if (from.side !== side || from.kind && from.kind !== kindOf(spot) || from.spot !== undefined && kindOf(from.spot) !== kindOf(spot)) return false;
+  if (from.spot !== undefined) {  // 칸끼리: 자리를 맞바꾼다
+    const moving = get(from.spot);
+    set(from.spot, get(spot)); set(spot, moving);
+  } else {
+    const before = spot === 'pitcher' ? -1 : s.batters.indexOf(from.id);
+    if (before >= 0) set(before, get(spot));  // 이미 다른 번호에 있던 타자면 두 칸을 맞바꾼다
+    set(spot, from.id);
+  }
+  held = null;
+  drawSetup();
+  save();
+  return true;
+}
+function drawPool(side) {
+  const s = lineup[side], kind = showing[side];
+  const switchBox = el('div', {className: 'switch', role: 'group'}, ...[['batter', '타자'], ['pitcher', '투수']].map(([k, text]) => {
+    const b = el('button', {type: 'button', textContent: text, onclick: () => { showing[side] = k; held = null; drawSetup(); }});
+    b.setAttribute('aria-pressed', kind === k);
+    return b;
+  }));
+  switchBox.setAttribute('aria-label', `${sideName(side)} 선수 종류`);
+  const head = el('h2', {}, el('span', {textContent: 'PLAYER'}), switchBox);
+  if (!s.team) return el('section', {className: 'panel pool', style: `grid-area: ${side}-pool`}, head, el('p', {className: 'empty', textContent: '위에서 팀을 먼저 고르세요.'}));
+  const list = options[kind === 'pitcher' ? 'pitchers' : 'batters'].filter(p => p.team === s.team).sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+  const cards = list.map(p => {
+    const used = kind === 'pitcher' ? s.pitcher === p.id : s.batters.includes(p.id);
+    const same = list.filter(o => o.name === p.name).length > 1;
+    const extra = [kind === 'pitcher' ? handName(p) : {L: '좌타', R: '우타'}[p.stand], same && `${p.pitches.toLocaleString()}구`].filter(Boolean).join(' · ');
+    const card = el('button', {type: 'button', className: used ? 'card used' : 'card', draggable: true,
+      onclick: () => { held = held?.id === p.id ? null : {side, kind, id: p.id}; drawSetup(); },
+      ondragstart: e => { held = {side, kind, id: p.id}; e.dataTransfer.setData('text/plain', p.id); e.dataTransfer.effectAllowed = 'move'; markTargets(); },
+      ondragend: () => { held = null; markTargets(); }},
+      photo(p), el('strong', {textContent: p.name}), el('small', {textContent: extra}));
+    card.setAttribute('aria-pressed', held?.id === p.id && held.side === side);
+    card.setAttribute('aria-label', `${p.name}${extra ? ` (${extra})` : ''}${used ? ', 배치됨' : ''}`);
+    return card;
   });
-  return el('section', {className: 'panel'}, el('h2', {textContent: side === 'away' ? '원정팀 (초 공격)' : '홈팀 (말 공격)'}),
-    el('div', {className: 'inner'}, ...rows));
+  return el('section', {className: 'panel pool', style: `grid-area: ${side}-pool`}, head,
+    cards.length ? el('div', {className: 'cards'}, ...cards) : el('p', {className: 'empty', textContent: '기록이 있는 선수가 없습니다.'}));
+}
+function drawSide(side) {
+  const s = lineup[side];
+  const order = [...Array.from({length: 9}, (_, i) => [i, `${i + 1}`]), ['pitcher', 'P']];
+  const rows = order.map(([spot, num]) => {
+    const who = players[chosen(side, spot)];
+    const slot = el('button', {type: 'button', id: `${side}-${spot}`, className: who ? 'slot filled' : 'slot', disabled: !s.team, draggable: !!who,
+      onclick: () => {
+        if (held) { if (!place(side, spot, held)) { held = null; drawSetup(); } return; }
+        if (who) { held = {side, spot}; drawSetup(); }
+      },
+      ondragstart: e => { held = {side, spot}; e.dataTransfer.setData('text/plain', String(spot)); markTargets(); },
+      ondragend: () => { held = null; markTargets(); },
+      ondragover: e => { if (fits(side, spot)) { e.preventDefault(); slot.classList.add('over'); } },
+      ondragleave: () => slot.classList.remove('over'),
+      ondrop: e => { e.preventDefault(); if (held) place(side, spot, held); }},
+      photo(who), el('span', {textContent: who ? who.name : spot === 'pitcher' ? '선발투수' : '타자'}));
+    slot.dataset.side = side; slot.dataset.spot = spot;
+    slot.setAttribute('aria-label', `${sideName(side)} ${spot === 'pitcher' ? '선발투수' : `${num}번 타자`}: ${who ? who.name : '비어 있음'}`);
+    if (held?.spot === spot && held.side === side) slot.setAttribute('aria-pressed', true);
+    const clear = el('button', {type: 'button', className: 'clear', textContent: '×', hidden: !who, onclick: () => {
+      if (spot === 'pitcher') s.pitcher = ''; else s.batters[spot] = '';
+      held = null; drawSetup(); save();
+    }});
+    clear.setAttribute('aria-label', `${num === 'P' ? '선발투수' : `${num}번`} 비우기`);
+    return el('div', {className: spot === 'pitcher' ? 'slotrow pitch' : 'slotrow'}, el('b', {textContent: num}), slot, clear);
+  });
+  const title = el('span', {}, el('span', {textContent: sideName(side)}), s.team ? logo(s.team) : '');
+  return el('section', {className: 'panel order', style: `grid-area: ${side}-order`}, el('h2', {}, title,
+    el('small', {className: 'sub', textContent: side === 'away' ? '초 공격' : '말 공격'})), el('div', {className: 'slots'}, ...rows));
+}
+const fits = (side, spot) => held && held.side === side && (held.kind ? held.kind === kindOf(spot) : kindOf(held.spot) === kindOf(spot));
+function markTargets() {
+  for (const slot of document.querySelectorAll('.slot')) {
+    slot.classList.remove('over');
+    slot.classList.toggle('target', !!fits(slot.dataset.side, slot.dataset.spot === 'pitcher' ? 'pitcher' : Number(slot.dataset.spot)));
+  }
 }
 // 큰 로고를 누르면 팀 목록이 다시 펼쳐지고, 팀을 고르면 접힌다
 function drawPick(side) {
@@ -457,7 +565,8 @@ function drawVs() {
 function drawSetup() {
   const focus = document.activeElement?.id || '';
   drawVs();
-  $('sides').replaceChildren(...Object.keys(SIDES).map(drawSide));  // 위 팀 고르기와 같은 순서(원정 왼쪽)
+  $('sides').replaceChildren(drawPool('away'), drawSide('away'), drawSide('home'), drawPool('home'));  // 스케치 순서, 위치는 grid-area로 정함
+  markTargets();
   if (focus.endsWith('-team')) $(focus)?.focus();  // 다시 그려도 키보드 위치를 잃지 않게
   showProblems();
 }
@@ -479,7 +588,7 @@ function showProblems() {
   const found = checked ? findProblems() : [];
   const bad = new Set(found.flatMap(f => f.ids));
   $('missing').replaceChildren(...found.map(f => el('span', {textContent: f.text})));
-  for (const select of $('sides').querySelectorAll('select')) select.setAttribute('aria-invalid', bad.has(select.id));
+  for (const slot of $('sides').querySelectorAll('.slot')) slot.setAttribute('aria-invalid', bad.has(slot.id));
   return found;
 }
 function startGame(event) {
