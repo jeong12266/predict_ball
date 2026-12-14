@@ -452,12 +452,12 @@ function drawPick(side) {
 }
 function drawVs() {
   const park = lineup.home.team ? PARKS[lineup.home.team] || '' : '';
-  $('vs').replaceChildren(drawPick('home'), el('div', {className: 'middle'}, el('p', {className: 'park', textContent: park}), el('b', {textContent: 'VS'})), drawPick('away'));
+  $('vs').replaceChildren(drawPick('away'), el('div', {className: 'middle'}, el('p', {className: 'park', textContent: park}), el('b', {textContent: 'VS'})), drawPick('home'));
 }
 function drawSetup() {
   const focus = document.activeElement?.id || '';
   drawVs();
-  $('sides').replaceChildren(...['home', 'away'].map(drawSide));  // 위 팀 고르기와 같은 순서(홈 왼쪽)
+  $('sides').replaceChildren(...Object.keys(SIDES).map(drawSide));  // 위 팀 고르기와 같은 순서(원정 왼쪽)
   if (focus.endsWith('-team')) $(focus)?.focus();  // 다시 그려도 키보드 위치를 잃지 않게
   showProblems();
 }
