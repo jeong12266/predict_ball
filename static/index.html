@@ -63,6 +63,19 @@ button[aria-pressed=true], button[aria-pressed=true]:hover { border-color: var(-
 .teams button { display: grid; place-items: center; min-height: 40px; padding: 3px; }
 .teams img { width: 100%; max-width: 38px; height: 26px; object-fit: contain; }
 .teams span { font-size: 11px; }
+/* 팀 고르기: 홈 vs 원정 */
+.vs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(90px, 200px) minmax(0, 1fr); gap: 16px; align-items: start; margin-top: 20px; padding: 22px; }
+.pick { display: grid; justify-items: center; gap: 10px; min-width: 0; }
+.pick .label { margin: 0; color: var(--muted); font-size: 13px; font-weight: 800; letter-spacing: 1.5px; }
+.pick .crest { display: grid; place-items: center; width: 132px; height: 132px; padding: 18px; border: 2px dashed var(--line); border-radius: 50%; background: var(--soft); color: var(--muted); font-size: 15px; font-weight: 700; }
+.pick .crest.set { border-style: solid; background: var(--white); color: var(--ink); font-size: 22px; font-weight: 900; }
+.pick .crest img { width: 100%; height: 100%; object-fit: contain; }
+.pick strong { font-size: 18px; font-weight: 800; }
+.pick .teams { width: 100%; margin: 0; }
+.middle { display: grid; justify-items: center; gap: 6px; padding-top: 66px; text-align: center; }
+.middle .park { min-height: 22px; color: var(--body); font-size: 14px; font-weight: 700; line-height: 1.4; }
+.middle .park:empty::before { content: "홈팀 구장"; color: var(--muted); font-size: 12px; font-weight: 400; }
+.middle b { font-size: 30px; font-weight: 900; letter-spacing: -1px; }
 .profile { display: flex; align-items: center; gap: 14px; margin-top: 14px; }
 .photo { flex: none; display: grid; place-items: center; overflow: hidden; width: 75px; height: 94px; border: 1px solid var(--line); border-radius: 8px; background: #eef2eb; color: var(--body); font-size: 28px; font-weight: 800; }
 .photo img { width: 100%; height: 100%; object-fit: cover; }
@@ -163,6 +176,11 @@ summary { width: fit-content; cursor: pointer; color: var(--light-2); }
 @media (max-width: 480px) {
   .inner { padding: 16px; }
   .teams img { max-width: 44px; }
+  .vs { grid-template-columns: minmax(0, 1fr) 76px minmax(0, 1fr); gap: 8px; padding: 16px 10px; }
+  .pick .crest { width: 92px; height: 92px; padding: 12px; }
+  .pick .teams { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .middle { padding-top: 46px; }
+  .middle b { font-size: 24px; }
   .board { grid-template-columns: minmax(0, 1fr) 138px; gap: 0; padding: 10px; }
   .lamps button, .dark .lamps button, .dark .lamps button:not([aria-pressed=true]) { width: 38px; }
   .lamps b { width: 22px; }
@@ -214,6 +232,7 @@ summary { width: fit-content; cursor: pointer; color: var(--light-2); }
       <h1>오늘 경기의 선수를 골라 주세요.</h1>
       <p>양 팀의 투수와 1~9번 타자를 고르면 첫 공부터 예측합니다.</p>
     </section>
+    <section class="panel vs" id="vs"></section>
     <div class="layout" id="sides"></div>
     <section class="panel midgame">
       <details id="midgame">
@@ -339,6 +358,10 @@ const PA = {none: '첫 타석', field_out: '아웃', strikeout: '삼진', single
 const HIT = ['field_out', 'single', 'double', 'triple', 'home_run', 'double_play', 'fielders_choice', 'field_error', 'sac_bunt', 'sac_fly'];
 const FREE = ['walk', 'hit_by_pitch'];  // 아웃 없이 1루로 나가는 결과
 const SIDES = {away: '원정팀', home: '홈팀'};
+// 홈팀의 주 구장 (2026 시즌). 제2구장(포항, 울산, 청주 등) 경기는 반영하지 않는다.
+const PARKS = {HH: '대전 한화생명 볼파크', HT: '광주-기아 챔피언스 필드', KT: '수원 KT 위즈 파크', LG: '잠실야구장', LT: '사직야구장',
+  NC: '창원 NC 파크', OB: '잠실야구장', SK: '인천 SSG 랜더스필드', SS: '대구 삼성 라이온즈 파크', WO: '고척 스카이돔'};
+const picking = {away: false, home: false};  // 팀을 고른 뒤 다시 펼친 팀 목록
 const LAST_INNING = 15, MAX_SCORE = 50, SHOWN = 10, UNDO = 30, WAIT = 20000, STORE = 'nextpitch-v1';
 // 평소보다 높아진 구종 표시: 예측이 10% 이상이고, 평소보다 5%p 이상 높으면서 1.5배 이상이거나 10%p 이상 높을 때
 // 10%p 조건은 보조 구종이 흔한 투수(예: 슬라이더 평소 35%)도 표시되게 한다. 1.5배만 쓰면 52.5%가 되어야 한다.
@@ -385,18 +408,6 @@ function choices(team, spot) {
 }
 function drawSide(side) {
   const s = lineup[side], other = lineup[side === 'away' ? 'home' : 'away'];
-  const teams = Object.entries(options.teams).sort((a, b) => a[1].localeCompare(b[1], 'ko'));
-  const buttons = teams.map(([team, name]) => {
-    const b = el('button', {type: 'button', value: team, title: name, disabled: team === other.team, onclick: () => {
-      if (s.team === team) return;
-      Object.assign(s, {team, pitcher: '', batters: Array(9).fill('')});
-      drawSetup();
-      save();
-    }}, logo(team));
-    b.setAttribute('aria-label', name);
-    b.setAttribute('aria-pressed', s.team === team);
-    return b;
-  });
   const rows = spots.map(([spot, name]) => {
     const id = `${side}-${spot}`;
     const select = el('select', {id, disabled: !s.team});
@@ -412,13 +423,42 @@ function drawSide(side) {
     return row;
   });
   return el('section', {className: 'panel'}, el('h2', {textContent: side === 'away' ? '원정팀 (초 공격)' : '홈팀 (말 공격)'}),
-    el('div', {className: 'inner'}, el('div', {className: 'teams'}, ...buttons), ...rows));
+    el('div', {className: 'inner'}, ...rows));
+}
+// 큰 로고를 누르면 팀 목록이 다시 펼쳐지고, 팀을 고르면 접힌다
+function drawPick(side) {
+  const s = lineup[side], other = lineup[side === 'away' ? 'home' : 'away'];
+  const open = !s.team || picking[side];
+  const crest = el('button', {type: 'button', className: s.team ? 'crest set' : 'crest', id: `${side}-team`,
+    onclick: () => { picking[side] = !open || !s.team; drawSetup(); }}, s.team ? logo(s.team) : '팀 선택');
+  crest.setAttribute('aria-expanded', open);
+  crest.setAttribute('aria-label', s.team ? `${SIDES[side]} ${options.teams[s.team]}, 눌러서 바꾸기` : `${SIDES[side]} 고르기`);
+  const teams = Object.entries(options.teams).sort((a, b) => a[1].localeCompare(b[1], 'ko'));
+  const buttons = teams.map(([team, name]) => {
+    const b = el('button', {type: 'button', value: team, title: name, disabled: team === other.team, onclick: () => {
+      picking[side] = false;
+      if (s.team !== team) Object.assign(s, {team, pitcher: '', batters: Array(9).fill('')});
+      drawSetup();
+      save();
+    }}, logo(team));
+    b.setAttribute('aria-label', name);
+    b.setAttribute('aria-pressed', s.team === team);
+    return b;
+  });
+  const list = el('div', {className: 'teams'}, ...buttons);
+  list.hidden = !open;
+  return el('div', {className: 'pick'}, el('p', {className: 'label', textContent: side === 'home' ? 'HOME' : 'AWAY'}), crest,
+    el('strong', {textContent: s.team ? options.teams[s.team] : SIDES[side]}), list);
+}
+function drawVs() {
+  const park = lineup.home.team ? PARKS[lineup.home.team] || '' : '';
+  $('vs').replaceChildren(drawPick('home'), el('div', {className: 'middle'}, el('p', {className: 'park', textContent: park}), el('b', {textContent: 'VS'})), drawPick('away'));
 }
 function drawSetup() {
-  const focus = document.activeElement?.value, side = document.activeElement?.closest?.('#sides > section');
-  const at = [...$('sides').children].indexOf(side);
-  $('sides').replaceChildren(...Object.keys(SIDES).map(drawSide));
-  if (at >= 0) [...$('sides').children[at].querySelectorAll('.teams button')].find(b => b.value === focus)?.focus();
+  const focus = document.activeElement?.id || '';
+  drawVs();
+  $('sides').replaceChildren(...['home', 'away'].map(drawSide));  // 위 팀 고르기와 같은 순서(홈 왼쪽)
+  if (focus.endsWith('-team')) $(focus)?.focus();  // 다시 그려도 키보드 위치를 잃지 않게
   showProblems();
 }
 function findProblems() {
