@@ -63,20 +63,56 @@ button[aria-pressed=true], button[aria-pressed=true]:hover { border-color: var(-
 .teams button { display: grid; place-items: center; min-height: 40px; padding: 3px; }
 .teams img { width: 100%; max-width: 38px; height: 26px; object-fit: contain; }
 .teams span { font-size: 11px; }
+/* 팀 고르기: 홈 vs 원정 */
+.vs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(90px, 200px) minmax(0, 1fr); gap: 16px; align-items: start; margin-top: 20px; padding: 22px; }
+.pick { display: grid; justify-items: center; gap: 10px; min-width: 0; }
+.pick .label { margin: 0; color: var(--muted); font-size: 13px; font-weight: 800; letter-spacing: 1.5px; }
+.pick .crest { display: grid; place-items: center; width: 132px; height: 132px; padding: 18px; border: 2px dashed var(--line); border-radius: 50%; background: var(--soft); color: var(--muted); font-size: 15px; font-weight: 700; }
+.pick .crest.set { border-style: solid; background: var(--white); color: var(--ink); font-size: 22px; font-weight: 900; }
+.pick .crest img { width: 100%; height: 100%; object-fit: contain; }
+.pick strong { font-size: 18px; font-weight: 800; }
+.pick .teams { width: 100%; margin: 0; }
+.middle { display: grid; justify-items: center; gap: 6px; padding-top: 66px; text-align: center; }
+.middle .park { min-height: 22px; color: var(--body); font-size: 14px; font-weight: 700; line-height: 1.4; }
+.middle .park:empty::before { content: "홈팀 구장"; color: var(--muted); font-size: 12px; font-weight: 400; }
+.middle b { font-size: 30px; font-weight: 900; letter-spacing: -1px; }
+/* 선수 배치: [원정 선수][원정 타순][홈 타순][홈 선수] */
+.lineup { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.2fr);
+  grid-template-areas: "away-pool away-order home-order home-pool"; gap: 14px; }
+.lineup > .panel > h2 { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 54px; padding: 10px 14px; }
+.order h2 img, .order h2 span.mark { width: 30px; height: 30px; object-fit: contain; }
+.order h2 > span { display: inline-flex; align-items: center; gap: 8px; }
+.switch { display: flex; padding: 2px; border-radius: 8px; background: var(--well); }
+.switch button, .dark .switch button:not([aria-pressed=true]), .switch button:not([aria-pressed=true]) { min-height: 30px; padding: 0 10px; border: 0; background: none; color: var(--light-2); font-size: 12px; }
+.switch button[aria-pressed=true], .dark .switch button[aria-pressed=true] { border-radius: 6px; background: var(--lime); color: var(--ink); font-weight: 800; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px; padding: 12px; max-height: 620px; overflow-y: auto; }
+.card { display: grid; justify-items: center; gap: 4px; min-height: 0; padding: 8px 4px; cursor: grab; touch-action: manipulation; }
+.card .photo { width: 52px; height: 64px; font-size: 20px; }
+.card strong { font-size: 13px; font-weight: 700; line-height: 1.25; text-align: center; word-break: keep-all; }
+.card small { color: var(--muted); font-size: 11px; line-height: 1.2; }
+.card.used { opacity: .4; }
+.card[aria-pressed=true] small { color: var(--ink); }
+.slots { display: grid; gap: 6px; padding: 12px; }
+.slotrow { display: grid; grid-template-columns: 30px minmax(0, 1fr) 28px; align-items: center; gap: 6px; }
+.slotrow > b { color: var(--muted); font-size: 13px; text-align: center; }
+.slotrow.pitch { margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--line); }
+.slot { display: grid; grid-template-columns: 34px minmax(0, 1fr); align-items: center; gap: 8px; min-height: 48px; padding: 4px 8px; text-align: left; border-style: dashed; }
+.slot.filled { border-style: solid; }
+.slot .photo { width: 34px; height: 42px; border-radius: 6px; font-size: 14px; }
+.slot span { overflow: hidden; color: var(--muted); font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+.slot.filled span { color: var(--ink); font-weight: 700; }
+.slot.target { border-color: var(--focus); background: #eef7e4; }
+.slot.over { border-color: var(--focus); border-style: solid; background: #dff0cc; }
+.slot[aria-invalid=true] { border-color: var(--error); background: #fff0ed; }
+.clear { min-height: 28px; width: 28px; padding: 0; border: 0; background: none; color: var(--muted); font-size: 16px; }
+.empty { padding: 18px 14px; color: var(--muted); font-size: 13px; }
+.hint { margin-top: 8px; text-align: center; }
 .profile { display: flex; align-items: center; gap: 14px; margin-top: 14px; }
 .photo { flex: none; display: grid; place-items: center; overflow: hidden; width: 75px; height: 94px; border: 1px solid var(--line); border-radius: 8px; background: #eef2eb; color: var(--body); font-size: 28px; font-weight: 800; }
 .photo img { width: 100%; height: 100%; object-fit: cover; }
 .profile strong { display: block; font-size: 19px; font-weight: 800; line-height: 1.35; }
 
-.spot { display: grid; grid-template-columns: 34px 36px minmax(0, 1fr); align-items: center; gap: 10px; padding: 5px 0; }
-.spot label { margin: 0; }
-.spot .photo { width: 36px; height: 44px; border-radius: 6px; font-size: 15px; }
-.spot:nth-child(2) { margin-bottom: 8px; padding-bottom: 13px; border-bottom: 1px solid var(--line); }
 select[aria-invalid=true] { border-color: var(--error); background: #fff0ed; }
-.midgame { max-width: 560px; margin: 20px auto 0; padding: 14px 22px; }
-.midgame details { margin: 0; }
-.midgame summary { color: var(--body); font-weight: 700; }
-.midgame .sub { margin-top: 10px; }
 .start { max-width: 560px; margin: 20px auto 0; text-align: center; }
 .start .sub { margin-top: 10px; }
 .start .error { margin: 0 0 12px; text-align: left; }
@@ -106,6 +142,41 @@ dialog::backdrop { background: rgb(17 22 18 / .6); }
 dialog h2 { font-size: 18px; font-weight: 800; }
 dialog label { margin-top: 16px; }
 .play { grid-template-areas: "result record" "board record"; }
+/* 경기 화면 (전광판): [원정 타순][가운데][홈 타순]. 지금 던지는 투수와 지금 타자 칸에 색을 넣는다 */
+#game:not([hidden]) { display: grid; grid-template-columns: 220px minmax(0, 1fr) 220px; gap: 16px; align-items: start; }
+.playing main { max-width: 1480px; }
+.center { min-width: 0; }
+.teamcol > h2 { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.teamcol h2 img, .teamcol h2 .logoText { width: 30px; height: 30px; object-fit: contain; font-size: 12px; }
+.order-list { display: grid; gap: 4px; margin: 0; padding: 10px; list-style: none; }
+.order-list li { display: grid; grid-template-columns: 22px 30px minmax(0, 1fr); align-items: center; gap: 8px; min-height: 44px; padding: 3px 8px; border: 1px solid transparent; border-radius: 8px; }
+.order-list li > b { color: var(--light-2); font-size: 13px; text-align: center; }
+.order-list .photo { width: 30px; height: 38px; border-color: var(--dark-line); border-radius: 5px; font-size: 13px; }
+.order-list span { overflow: hidden; font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
+.order-list small { display: block; color: var(--light-2); font-size: 11px; }
+.order-list li.pitch { margin-top: 6px; border-top-color: var(--dark-line); border-radius: 0 0 8px 8px; padding-top: 8px; }
+.order-list li.now { border-color: var(--lime); background: var(--lime); color: var(--ink); }
+.order-list li.now > b, .order-list li.now small { color: var(--ink); }
+.order-list li.now span { font-weight: 800; }
+.duel { align-items: center; }
+.versus { color: var(--light-2); font-size: 15px; font-weight: 900; }
+.linewrap { overflow-x: auto; }
+.linescore { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; text-align: center; }
+.linescore th, .linescore td { min-width: 26px; padding: 5px 2px; border: 1px solid var(--dark-line); font-size: 14px; }
+.linescore thead th { color: var(--light-2); font-size: 12px; font-weight: 700; }
+.linescore tbody th { padding: 5px 8px; text-align: left; white-space: nowrap; }
+.linescore td.r { color: var(--lime); font-weight: 900; }
+.linescore td.live { background: var(--well); color: var(--strike); font-weight: 800; }
+.scoreboard { display: grid; gap: 12px; }
+@media (min-width: 1001px) {
+  .duel { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+  .duel #homeCard { flex-direction: row-reverse; text-align: right; }
+  .matchup .photo { width: 60px; height: 75px; font-size: 22px; }
+  .matchup .profile strong { font-size: 18px; }
+  .versus { font-size: 22px; }
+  .play { grid-template-areas: "result record" "board board"; align-items: stretch; }  /* 다음 공과 던진 공 입력 칸 높이를 맞춘다 */
+  .scoreboard { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+}
 
 /* 전광판 */
 .board { display: grid; grid-template-columns: minmax(0, 1fr) 170px; align-items: center; gap: 12px; padding: 12px 18px; border: 1px solid var(--dark-line); border-radius: 12px; background: var(--dark); }
@@ -141,27 +212,54 @@ summary { width: fit-content; cursor: pointer; color: var(--light-2); }
 .fill { position: absolute; left: 0; top: 7px; height: 16px; border-radius: 0 4px 4px 0; background: #738174; transition: width .2s; }
 .top .fill { background: var(--lime); }
 .usual { position: absolute; top: 3px; width: 2px; height: 24px; background: var(--light); box-shadow: 0 0 0 1.5px var(--panel); }
+.up > :first-child { color: var(--strike); font-weight: 800; white-space: nowrap; }
 .key { display: inline-block; width: 2px; height: 14px; margin: 0 6px 0 2px; background: var(--light); vertical-align: -2px; }
 .stale { opacity: .5; }
 
 /* 던진 공 기록 */
 .gap { margin-top: 16px; }
 .notice { padding: 12px 14px; border: 1px solid #c9dcb4; border-radius: 8px; background: #f1f9e6; color: #2f4a1f; }
-#log { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
-#log:empty { display: none; }
-#log li { padding: 4px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--soft); font-size: 13px; }
+/* 이번 타석 투구표: 중계 화면의 투구 기록처럼 한 줄에 한 공. 점 색은 B/S 램프와 같다 */
+.loghead { display: flex; justify-content: space-between; gap: 8px; }
+#log { width: 100%; border-collapse: collapse; font-size: 14px; }
+#log td { padding: 6px 4px; border-bottom: 1px solid var(--line); }
+#log td:first-child { width: 34px; color: var(--muted); }
+#log td:last-child { width: 40px; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+#log tr.new td { background: #f3fbe4; color: var(--ink); font-weight: 700; }
+#log .dot { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 50%; background: var(--line); }
+#log .dot.B { background: var(--ball); } #log .dot.S { background: var(--strike); } #log .dot.H { background: #6aa8e8; }
+#prevLog { margin: 10px 0 0; padding-top: 8px; border-top: 1px dashed var(--line); }
+#prevLog:empty { display: none; }
 @media (max-width: 1000px) {
   main { padding: 16px 14px 40px; }
   .topbar div { height: 60px; padding: 0 16px; }
   .intro { padding: 22px 20px; }
   .layout { grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 16px; }
+  .lineup { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "away-order away-pool" "home-order home-pool"; gap: 10px; }
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 8px; max-height: 560px; }
+  .card .photo { width: 40px; height: 50px; font-size: 16px; }
+  .slots { padding: 8px; }
+  .slotrow { grid-template-columns: 22px minmax(0, 1fr) 24px; gap: 4px; }
+  .slot { grid-template-columns: 28px minmax(0, 1fr); gap: 6px; padding: 3px 6px; }
+  .slot .photo { width: 28px; height: 35px; }
+  .clear { width: 24px; }
+  .lineup > .panel > h2 { min-height: 46px; padding: 8px; font-size: 14px; }
+  .switch button, .dark .switch button:not([aria-pressed=true]), .switch button:not([aria-pressed=true]) { min-height: 28px; padding: 0 7px; }
+  .order h2 .sub { display: none; }
   .play { grid-template-areas: "result" "record" "board"; }
+  #game:not([hidden]) { display: block; }
+  .teamcol, .versus { display: none; }
   .matchup { grid-template-columns: minmax(0, 1fr) auto; padding: 14px 16px; }
   .duel { grid-row: 2; grid-column: 1 / -1; }
 }
 @media (max-width: 480px) {
   .inner { padding: 16px; }
   .teams img { max-width: 44px; }
+  .vs { grid-template-columns: minmax(0, 1fr) 76px minmax(0, 1fr); gap: 8px; padding: 16px 10px; }
+  .pick .crest { width: 92px; height: 92px; padding: 12px; }
+  .pick .teams { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .middle { padding-top: 46px; }
+  .middle b { font-size: 24px; }
   .board { grid-template-columns: minmax(0, 1fr) 138px; gap: 0; padding: 10px; }
   .lamps button, .dark .lamps button, .dark .lamps button:not([aria-pressed=true]) { width: 38px; }
   .lamps b { width: 22px; }
@@ -213,21 +311,9 @@ summary { width: fit-content; cursor: pointer; color: var(--light-2); }
       <h1>오늘 경기의 선수를 골라 주세요.</h1>
       <p>양 팀의 투수와 1~9번 타자를 고르면 첫 공부터 예측합니다.</p>
     </section>
-    <div class="layout" id="sides"></div>
-    <section class="panel midgame">
-      <details id="midgame">
-        <summary>경기 중간부터 시작하기</summary>
-        <p class="sub">아웃, 주자, 볼카운트, 투구 수는 시작한 뒤에 바꿀 수 있습니다.</p>
-        <div class="fields">
-          <div><label for="fromInning">이닝</label><select id="fromInning"></select></div>
-          <div><label for="fromHalf">초/말</label><select id="fromHalf"><option value="top">초 (원정팀 공격)</option><option value="bot">말 (홈팀 공격)</option></select></div>
-          <div><label for="fromAwayScore">원정팀 점수</label><input type="number" id="fromAwayScore" min="0" max="50" value="0"></div>
-          <div><label for="fromHomeScore">홈팀 점수</label><input type="number" id="fromHomeScore" min="0" max="50" value="0"></div>
-          <div><label for="fromAwayNext">원정팀의 다음 타자</label><select id="fromAwayNext"></select></div>
-          <div><label for="fromHomeNext">홈팀의 다음 타자</label><select id="fromHomeNext"></select></div>
-        </div>
-      </details>
-    </section>
+    <section class="panel vs" id="vs"></section>
+    <div class="layout lineup" id="sides"></div>
+    <p class="sub hint" id="placeHint">선수 카드를 끌어다 번호 칸에 놓거나, 카드를 누른 뒤 칸을 누르세요. 칸끼리 끌면 순서가 바뀝니다.</p>
     <div class="start">
       <p class="error" id="missing" role="alert"></p>
       <button type="submit" class="primary">경기 시작</button>
@@ -237,9 +323,11 @@ summary { width: fit-content; cursor: pointer; color: var(--light-2); }
 
   <!-- 경기 -->
   <div id="game" hidden>
+    <section class="panel dark teamcol" id="awayCol" aria-label="원정팀 타순"></section>
+    <div class="center">
     <section class="panel dark matchup" aria-label="현재 대결">
-      <div><p class="score" id="scoreLine"></p><p class="sub" id="countLine"></p></div>
-      <div class="duel"><div class="profile" id="pitcherCard"></div><div class="profile" id="batterCard"></div></div>
+      <div class="scorebox"><p class="score" id="scoreLine"></p><p class="sub" id="countLine"></p></div>
+      <div class="duel"><div class="profile" id="awayCard"></div><b class="versus" aria-hidden="true">VS</b><div class="profile" id="homeCard"></div></div>
       <div class="tools"><button type="button" id="swap">선수 교체</button><button type="button" id="newGame">새 경기</button></div>
     </section>
     <div class="layout play">
@@ -274,13 +362,16 @@ summary { width: fit-content; cursor: pointer; color: var(--light-2); }
             </div>
           </div>
           <button type="button" class="gap" id="undo">마지막 입력 취소</button>
-          <div class="gap"><span class="label" id="logLabel"></span><ul id="log"></ul></div>
+          <div class="gap"><div class="label loghead"><span id="logLabel"></span><span id="logCount"></span></div>
+            <table id="log" aria-label="이번 타석 투구"></table><p class="sub" id="prevLog"></p></div>
         </div>
       </section>
 
       <section class="panel dark" style="grid-area: board">
         <h2>상황</h2>
         <div class="inner">
+          <div class="scoreboard">
+          <div class="linewrap"><table class="linescore" id="linescore" aria-label="이닝별 점수"></table></div>
           <div class="board">
             <div>
               <div class="lamps" data-key="balls" data-name="볼" data-max="3" role="group" aria-label="볼" style="--lamp: var(--ball)"><b aria-hidden="true">B</b></div>
@@ -289,20 +380,20 @@ summary { width: fit-content; cursor: pointer; color: var(--light-2); }
             </div>
             <div class="bases" id="bases" role="group" aria-label="주자"></div>
           </div>
-          <p class="sub" style="margin-top:10px">중계와 다르면 램프와 베이스를 눌러 바꿉니다. 켜진 마지막 램프를 다시 누르면 꺼집니다.</p>
-          <div class="fields">
-            <div><label for="inning">이닝</label><select id="inning"></select></div>
-            <div><span class="label">초/말</span><div class="seg" data-key="half" data-options="top:초,bot:말"></div></div>
-            <div><label for="awayScore" id="awayScoreLabel"></label><input type="number" id="awayScore" min="0" max="50"></div>
-            <div><label for="homeScore" id="homeScoreLabel"></label><input type="number" id="homeScore" min="0" max="50"></div>
           </div>
+          <p class="sub" style="margin-top:10px">중계와 다르면 램프와 베이스를 눌러 바꿉니다. 켜진 마지막 램프를 다시 누르면 꺼집니다.</p>
           <div class="wrap gap">
             <button type="button" id="flip">3아웃, 공수 교대 (주루사 등)</button>
             <button type="button" id="intentional">고의4구</button>
           </div>
           <details>
-            <summary>더 자세히 입력</summary>
+            <summary>더 자세히 입력 (경기 중간부터, 점수 고치기)</summary>
+            <p class="sub" style="margin-top:8px">이닝, 초/말, 점수는 입력한 공에 따라 저절로 바뀝니다. 중계를 중간부터 볼 때나 폭투·도루로 점수가 났을 때만 고치세요.</p>
             <div class="fields">
+              <div><label for="inning">이닝</label><select id="inning"></select></div>
+              <div><span class="label">초/말</span><div class="seg" data-key="half" data-options="top:초,bot:말"></div></div>
+              <div><label for="awayScore" id="awayScoreLabel"></label><input type="number" id="awayScore" min="0" max="50"></div>
+              <div><label for="homeScore" id="homeScoreLabel"></label><input type="number" id="homeScore" min="0" max="50"></div>
               <div><span class="label">타석 위치</span><div class="seg" data-key="stand" data-options="L:좌타석,R:우타석"></div></div>
               <div><label for="prevPa">이 타자의 오늘 직전 타석</label><select id="prevPa"></select></div>
               <div><label for="order">지금 타순</label><select id="order"></select></div>
@@ -312,6 +403,8 @@ summary { width: fit-content; cursor: pointer; color: var(--light-2); }
         </div>
       </section>
     </div>
+    </div>
+    <section class="panel dark teamcol" id="homeCol" aria-label="홈팀 타순"></section>
   </div>
   <footer class="sub about">
     <p id="about">선수 목록을 불러오는 중입니다.</p>
@@ -338,7 +431,14 @@ const PA = {none: '첫 타석', field_out: '아웃', strikeout: '삼진', single
 const HIT = ['field_out', 'single', 'double', 'triple', 'home_run', 'double_play', 'fielders_choice', 'field_error', 'sac_bunt', 'sac_fly'];
 const FREE = ['walk', 'hit_by_pitch'];  // 아웃 없이 1루로 나가는 결과
 const SIDES = {away: '원정팀', home: '홈팀'};
-const LAST_INNING = 15, MAX_SCORE = 50, SHOWN = 10, UNDO = 30, WAIT = 20000, STORE = 'nextpitch-v1';
+// 홈팀의 주 구장 (2026 시즌). 제2구장(포항, 울산, 청주 등) 경기는 반영하지 않는다.
+const PARKS = {HH: '대전 한화생명 볼파크', HT: '광주-기아 챔피언스 필드', KT: '수원 KT 위즈 파크', LG: '잠실야구장', LT: '사직야구장',
+  NC: '창원 NC 파크', OB: '잠실야구장', SK: '인천 SSG 랜더스필드', SS: '대구 삼성 라이온즈 파크', WO: '고척 스카이돔'};
+const picking = {away: false, home: false};  // 팀을 고른 뒤 다시 펼친 팀 목록
+const LAST_INNING = 15, MAX_SCORE = 50, UNDO = 30, WAIT = 20000, STORE = 'nextpitch-v1';
+// 평소보다 높아진 구종 표시: 예측이 10% 이상이고, 평소보다 5%p 이상 높으면서 1.5배 이상이거나 10%p 이상 높을 때
+// 10%p 조건은 보조 구종이 흔한 투수(예: 슬라이더 평소 35%)도 표시되게 한다. 1.5배만 쓰면 52.5%가 되어야 한다.
+const UP_MIN = 0.10, UP_RATIO = 1.5, UP_GAP = 0.05, UP_BIG = 0.10;
 
 let options, players = {}, timer, request = 0;
 // 준비 화면에서 고른 선수
@@ -379,13 +479,107 @@ function choices(team, spot) {
     return [p.id, extra ? `${p.name} (${extra})` : p.name];
   });
 }
+// 선수 배치: 카드를 칸으로 끌어 놓거나(마우스), 카드를 누른 뒤 칸을 누른다(휴대폰, 키보드)
+const showing = {away: 'batter', home: 'batter'};  // 선수 칸에 보이는 목록
+let held = null;  // 지금 집은 선수 {side, kind, id} 또는 칸 {side, spot}
+const kindOf = spot => spot === 'pitcher' ? 'pitcher' : 'batter';
+const sideName = side => side === 'away' ? 'AWAY' : 'HOME';
+
+function place(side, spot, from) {
+  const s = lineup[side];
+  const get = k => k === 'pitcher' ? s.pitcher : s.batters[k];
+  const set = (k, v) => { if (k === 'pitcher') s.pitcher = v; else s.batters[k] = v; };
+  if (from.side !== side || from.kind && from.kind !== kindOf(spot) || from.spot !== undefined && kindOf(from.spot) !== kindOf(spot)) return false;
+  if (from.spot !== undefined) {  // 칸끼리: 자리를 맞바꾼다
+    const moving = get(from.spot);
+    set(from.spot, get(spot)); set(spot, moving);
+  } else {
+    const before = spot === 'pitcher' ? -1 : s.batters.indexOf(from.id);
+    if (before >= 0) set(before, get(spot));  // 이미 다른 번호에 있던 타자면 두 칸을 맞바꾼다
+    set(spot, from.id);
+  }
+  held = null;
+  drawSetup();
+  save();
+  return true;
+}
+function drawPool(side) {
+  const s = lineup[side], kind = showing[side];
+  const switchBox = el('div', {className: 'switch', role: 'group'}, ...[['batter', '타자'], ['pitcher', '투수']].map(([k, text]) => {
+    const b = el('button', {type: 'button', textContent: text, onclick: () => { showing[side] = k; held = null; drawSetup(); }});
+    b.setAttribute('aria-pressed', kind === k);
+    return b;
+  }));
+  switchBox.setAttribute('aria-label', `${sideName(side)} 선수 종류`);
+  const head = el('h2', {}, el('span', {textContent: 'PLAYER'}), switchBox);
+  if (!s.team) return el('section', {className: 'panel pool', style: `grid-area: ${side}-pool`}, head, el('p', {className: 'empty', textContent: '위에서 팀을 먼저 고르세요.'}));
+  const list = options[kind === 'pitcher' ? 'pitchers' : 'batters'].filter(p => p.team === s.team).sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+  const cards = list.map(p => {
+    const used = kind === 'pitcher' ? s.pitcher === p.id : s.batters.includes(p.id);
+    const same = list.filter(o => o.name === p.name).length > 1;
+    const extra = [kind === 'pitcher' ? handName(p) : {L: '좌타', R: '우타'}[p.stand], same && `${p.pitches.toLocaleString()}구`].filter(Boolean).join(' · ');
+    const card = el('button', {type: 'button', className: used ? 'card used' : 'card', draggable: true,
+      onclick: () => { held = held?.id === p.id ? null : {side, kind, id: p.id}; drawSetup(); },
+      ondragstart: e => { held = {side, kind, id: p.id}; e.dataTransfer.setData('text/plain', p.id); e.dataTransfer.effectAllowed = 'move'; markTargets(); },
+      ondragend: () => { held = null; markTargets(); }},
+      photo(p), el('strong', {textContent: p.name}), el('small', {textContent: extra}));
+    card.setAttribute('aria-pressed', held?.id === p.id && held.side === side);
+    card.setAttribute('aria-label', `${p.name}${extra ? ` (${extra})` : ''}${used ? ', 배치됨' : ''}`);
+    return card;
+  });
+  return el('section', {className: 'panel pool', style: `grid-area: ${side}-pool`}, head,
+    cards.length ? el('div', {className: 'cards'}, ...cards) : el('p', {className: 'empty', textContent: '기록이 있는 선수가 없습니다.'}));
+}
 function drawSide(side) {
+  const s = lineup[side];
+  const order = [...Array.from({length: 9}, (_, i) => [i, `${i + 1}`]), ['pitcher', 'P']];
+  const rows = order.map(([spot, num]) => {
+    const who = players[chosen(side, spot)];
+    const slot = el('button', {type: 'button', id: `${side}-${spot}`, className: who ? 'slot filled' : 'slot', disabled: !s.team, draggable: !!who,
+      onclick: () => {
+        if (held) { if (!place(side, spot, held)) { held = null; drawSetup(); } return; }
+        if (who) { held = {side, spot}; drawSetup(); }
+      },
+      ondragstart: e => { held = {side, spot}; e.dataTransfer.setData('text/plain', String(spot)); markTargets(); },
+      ondragend: () => { held = null; markTargets(); },
+      ondragover: e => { if (fits(side, spot)) { e.preventDefault(); slot.classList.add('over'); } },
+      ondragleave: () => slot.classList.remove('over'),
+      ondrop: e => { e.preventDefault(); if (held) place(side, spot, held); }},
+      photo(who), el('span', {textContent: who ? who.name : spot === 'pitcher' ? '선발투수' : '타자'}));
+    slot.dataset.side = side; slot.dataset.spot = spot;
+    slot.setAttribute('aria-label', `${sideName(side)} ${spot === 'pitcher' ? '선발투수' : `${num}번 타자`}: ${who ? who.name : '비어 있음'}`);
+    if (held?.spot === spot && held.side === side) slot.setAttribute('aria-pressed', true);
+    const clear = el('button', {type: 'button', className: 'clear', textContent: '×', hidden: !who, onclick: () => {
+      if (spot === 'pitcher') s.pitcher = ''; else s.batters[spot] = '';
+      held = null; drawSetup(); save();
+    }});
+    clear.setAttribute('aria-label', `${num === 'P' ? '선발투수' : `${num}번`} 비우기`);
+    return el('div', {className: spot === 'pitcher' ? 'slotrow pitch' : 'slotrow'}, el('b', {textContent: num}), slot, clear);
+  });
+  const title = el('span', {}, el('span', {textContent: sideName(side)}), s.team ? logo(s.team) : '');
+  return el('section', {className: 'panel order', style: `grid-area: ${side}-order`}, el('h2', {}, title,
+    el('small', {className: 'sub', textContent: side === 'away' ? '초 공격' : '말 공격'})), el('div', {className: 'slots'}, ...rows));
+}
+const fits = (side, spot) => held && held.side === side && (held.kind ? held.kind === kindOf(spot) : kindOf(held.spot) === kindOf(spot));
+function markTargets() {
+  for (const slot of document.querySelectorAll('.slot')) {
+    slot.classList.remove('over');
+    slot.classList.toggle('target', !!fits(slot.dataset.side, slot.dataset.spot === 'pitcher' ? 'pitcher' : Number(slot.dataset.spot)));
+  }
+}
+// 큰 로고를 누르면 팀 목록이 다시 펼쳐지고, 팀을 고르면 접힌다
+function drawPick(side) {
   const s = lineup[side], other = lineup[side === 'away' ? 'home' : 'away'];
+  const open = !s.team || picking[side];
+  const crest = el('button', {type: 'button', className: s.team ? 'crest set' : 'crest', id: `${side}-team`,
+    onclick: () => { picking[side] = !open || !s.team; drawSetup(); }}, s.team ? logo(s.team) : '팀 선택');
+  crest.setAttribute('aria-expanded', open);
+  crest.setAttribute('aria-label', s.team ? `${SIDES[side]} ${options.teams[s.team]}, 눌러서 바꾸기` : `${SIDES[side]} 고르기`);
   const teams = Object.entries(options.teams).sort((a, b) => a[1].localeCompare(b[1], 'ko'));
   const buttons = teams.map(([team, name]) => {
     const b = el('button', {type: 'button', value: team, title: name, disabled: team === other.team, onclick: () => {
-      if (s.team === team) return;
-      Object.assign(s, {team, pitcher: '', batters: Array(9).fill('')});
+      picking[side] = false;
+      if (s.team !== team) Object.assign(s, {team, pitcher: '', batters: Array(9).fill('')});
       drawSetup();
       save();
     }}, logo(team));
@@ -393,28 +587,21 @@ function drawSide(side) {
     b.setAttribute('aria-pressed', s.team === team);
     return b;
   });
-  const rows = spots.map(([spot, name]) => {
-    const id = `${side}-${spot}`;
-    const select = el('select', {id, disabled: !s.team});
-    fill(select, [['', s.team ? '선택' : '팀을 먼저 고르세요'], ...choices(s.team, spot)]);
-    select.value = chosen(side, spot);
-    const row = el('div', {className: 'spot'}, el('label', {htmlFor: id, textContent: name}), photo(players[select.value]), select);
-    select.onchange = () => {
-      if (spot === 'pitcher') s.pitcher = select.value; else s.batters[spot] = select.value;
-      row.children[1].replaceWith(photo(players[select.value]));
-      showProblems();
-      save();
-    };
-    return row;
-  });
-  return el('section', {className: 'panel'}, el('h2', {textContent: side === 'away' ? '원정팀 (초 공격)' : '홈팀 (말 공격)'}),
-    el('div', {className: 'inner'}, el('div', {className: 'teams'}, ...buttons), ...rows));
+  const list = el('div', {className: 'teams'}, ...buttons);
+  list.hidden = !open;
+  return el('div', {className: 'pick'}, el('p', {className: 'label', textContent: side === 'home' ? 'HOME' : 'AWAY'}), crest,
+    el('strong', {textContent: s.team ? options.teams[s.team] : SIDES[side]}), list);
+}
+function drawVs() {
+  const park = lineup.home.team ? PARKS[lineup.home.team] || '' : '';
+  $('vs').replaceChildren(drawPick('away'), el('div', {className: 'middle'}, el('p', {className: 'park', textContent: park}), el('b', {textContent: 'VS'})), drawPick('home'));
 }
 function drawSetup() {
-  const focus = document.activeElement?.value, side = document.activeElement?.closest?.('#sides > section');
-  const at = [...$('sides').children].indexOf(side);
-  $('sides').replaceChildren(...Object.keys(SIDES).map(drawSide));
-  if (at >= 0) [...$('sides').children[at].querySelectorAll('.teams button')].find(b => b.value === focus)?.focus();
+  const focus = document.activeElement?.id || '';
+  drawVs();
+  $('sides').replaceChildren(drawPool('away'), drawSide('away'), drawSide('home'), drawPool('home'));  // 스케치 순서, 위치는 grid-area로 정함
+  markTargets();
+  if (focus.endsWith('-team')) $(focus)?.focus();  // 다시 그려도 키보드 위치를 잃지 않게
   showProblems();
 }
 function findProblems() {
@@ -435,7 +622,7 @@ function showProblems() {
   const found = checked ? findProblems() : [];
   const bad = new Set(found.flatMap(f => f.ids));
   $('missing').replaceChildren(...found.map(f => el('span', {textContent: f.text})));
-  for (const select of $('sides').querySelectorAll('select')) select.setAttribute('aria-invalid', bad.has(select.id));
+  for (const slot of $('sides').querySelectorAll('.slot')) slot.setAttribute('aria-invalid', bad.has(slot.id));
   return found;
 }
 function startGame(event) {
@@ -447,9 +634,9 @@ function startGame(event) {
     if (first) $(first).focus();
     return;
   }
-  const side = (s, name) => ({team: s.team, pitcher: s.pitcher, batters: [...s.batters],
-    next: Number($(`from${name}Next`).value), score: whole(`from${name}Score`, MAX_SCORE)});
-  game = {away: side(lineup.away, 'Away'), home: side(lineup.home, 'Home'), inning: Number($('fromInning').value), half: $('fromHalf').value, balls: 0, strikes: 0, outs: 0,
+  // 항상 1회초 0:0에서 시작한다. 중간부터 볼 때는 경기 화면의 '상황'에서 이닝, 점수, 타순을 바꾼다.
+  const side = s => ({team: s.team, pitcher: s.pitcher, batters: [...s.batters], next: 0, score: 0});
+  game = {away: side(lineup.away), home: side(lineup.home), inning: 1, half: 'top', balls: 0, strikes: 0, outs: 0,
     bases: [false, false, false], stand: 'R', thrown: {}, before: {}, prevPa: {}, end: null};
   history = []; type = null;
   setStand();
@@ -480,7 +667,9 @@ function remember() {
 function record(result) {
   if (!type || game.end) return;
   remember();
-  game.thrown[pitcher().id] = [...thrown(), {type, result}];
+  // 투구표에 쓰려고 타자와 이 공 뒤의 볼카운트도 남긴다. 예측 요청에는 구종과 결과만 보낸다.
+  const balls = game.balls + (result === 'B'), strikes = game.strikes + (result === 'T' || result === 'S' || (result === 'F' && game.strikes < 2));
+  game.thrown[pitcher().id] = [...thrown(), {type, result, batter: batter().id, count: `${balls}-${strikes}`}];
   type = null;
   if (result === 'B' && ++game.balls === 4) finish('walk');
   if ((result === 'T' || result === 'S') && ++game.strikes === 3) finish('strikeout');
@@ -496,6 +685,8 @@ function finish(result) {
   Object.assign(game, {balls: 0, strikes: 0, bases: after.bases, outs: Math.min(2, after.outs),
     end: {result, from, hit: game.end?.hit ?? !result, change: after.outs >= 3}});
   batting().score = Math.min(MAX_SCORE, from.score + (after.outs >= 3 ? 0 : after.runs));
+  // 세 번째 아웃이면 확인을 기다리지 않고 바로 공수를 바꾼다. 잘못 넣었으면 '마지막 입력 취소'로 되돌린다.
+  if (result && after.outs >= 3) endAtBat(true);
 }
 // 안타, 병살 등은 2023~2026년 기록에서 가장 흔한 움직임을 따랐다. 실제와 다르면 화면에서 고친다.
 function moveRunners(result, {bases: [first, second, third], outs}) {
@@ -579,10 +770,78 @@ function load() {
 }
 
 // ---------------------------------------------------------------- 경기 화면 그리기
+// 이닝별 득점. 점수가 바뀌면 그 차이를 지금 공격 중인(또는 마지막으로 공격한) 이닝에 더한다.
+function syncRuns() {
+  game.runs ||= {away: [], home: []};
+  for (const side of Object.keys(SIDES)) {
+    const runs = game.runs[side];
+    const total = runs.reduce((a, b) => a + (b || 0), 0);
+    let diff = game[side].score - total;
+    if (!diff) continue;
+    const last = side === 'away' ? game.inning - 1 : game.half === 'bot' ? game.inning - 1 : game.inning - 2;
+    for (let i = Math.max(0, last); diff && i >= 0; i--) {  // 줄일 때는 최근 이닝부터 뺀다
+      const now = runs[i] || 0, next = Math.max(0, now + diff);
+      runs[i] = next; diff -= next - now;
+      if (diff > 0) break;
+    }
+  }
+}
+function drawLineScore() {
+  const n = Math.max(11, game.inning), name = side => options.teams[game[side].team];
+  const head = el('tr', {}, el('th', {textContent: ''}), ...Array.from({length: n}, (_, i) => el('th', {textContent: i + 1})), el('th', {textContent: 'R'}));
+  const row = side => el('tr', {}, el('th', {textContent: name(side)}), ...Array.from({length: n}, (_, i) => {
+    const played = i + 1 < game.inning || (i + 1 === game.inning && (side === 'away' || game.half === 'bot'));
+    const live = i + 1 === game.inning && (side === 'away') === (game.half === 'top');
+    return el('td', {className: live ? 'live' : '', textContent: played ? game.runs[side][i] || 0 : ''});
+  }), el('td', {className: 'r', textContent: game[side].score}));
+  $('linescore').replaceChildren(el('thead', {}, head), el('tbody', {}, row('away'), row('home')));
+}
+function drawLineups() {
+  const bat = game.half === 'top' ? 'away' : 'home';
+  for (const side of Object.keys(SIDES)) {
+    const g = game[side], col = $(`${side}Col`);
+    const key = JSON.stringify([g.team, g.batters, g.pitcher, bat, g.next]);
+    if (col.dataset.key === key) continue;  // 바뀌었을 때만 다시 그린다
+    col.dataset.key = key;
+    const item = (num, id, now, pitch) => {
+      const p = players[id];
+      return el('li', {className: [pitch && 'pitch', now && 'now'].filter(Boolean).join(' ')}, el('b', {textContent: num}), photo(p),
+        el('span', {}, p.name, el('small', {textContent: pitch ? ['투수', handName(p)].filter(Boolean).join(' · ') : {L: '좌타', R: '우타'}[p.stand] || ''})));
+    };
+    col.replaceChildren(el('h2', {}, el('span', {textContent: side === 'away' ? 'AWAY' : 'HOME'}), logo(g.team)),
+      el('ol', {className: 'order-list'}, ...g.batters.map((id, i) => item(i + 1, id, side === bat && g.next === i, false)),
+        item('P', g.pitcher, side !== bat, true)));
+  }
+}
 function drawPlayer(card, player, detail) {
   if (card.dataset.id === player.id + detail) return;  // 바뀌었을 때만 다시 그린다
   card.dataset.id = player.id + detail;
   card.replaceChildren(photo(player), el('div', {}, el('strong', {textContent: player.name}), el('span', {className: 'sub', textContent: detail})));
+}
+// 투수의 기록을 타석 단위로 자른다. 타자가 바뀌는 곳이 타석의 경계다.
+function atBats(list) {
+  const groups = [];
+  for (const t of list) {
+    const last = groups.at(-1);
+    if (last && last.batter === t.batter) last.pitches.push(t); else groups.push({batter: t.batter, pitches: [t]});
+  }
+  return groups;
+}
+function drawLog(list, hit, p) {
+  const groups = atBats(list);
+  const mine = groups.at(-1)?.batter === hit.id;  // 이번 타자가 이미 공을 받았는가
+  const now = mine ? groups.at(-1).pitches : [], before = groups.at(mine ? -2 : -1);
+  $('logLabel').textContent = `${hit.name} 타석 · ${p.name}`;
+  $('logCount').textContent = now.length ? `${now.length}구` : '';
+  const kind = r => r === 'B' || r === 'P' ? 'B' : r === 'H' ? 'H' : 'S';
+  $('log').replaceChildren(...(now.length ? now.map((t, i) => el('tr', {className: i === now.length - 1 ? 'new' : ''},
+    el('td', {textContent: `${i + 1}구`}),
+    el('td', {}, el('span', {className: `dot ${kind(t.result)}`}), options.types[t.type]),
+    el('td', {textContent: RESULTS[t.result]}),
+    el('td', {textContent: t.count || ''}))) : [el('tr', {}, el('td', {colSpan: 4, className: 'sub', textContent: '이번 타석에 기록한 공이 아직 없습니다.'}))]));
+  // 앞 타석은 한 줄로 줄인다. 결과는 그 타자의 마지막 타석 결과다.
+  const who = before && players[before.batter], res = who && game.prevPa[who.id];
+  $('prevLog').textContent = before ? `▸ 앞 타석${who ? ' ' + who.name : ''}: ${before.pitches.map(t => `${options.types[t.type]} ${RESULTS[t.result]}`).join(' · ')}${res && PA[res] ? ' → ' + PA[res] : ''}` : '';
 }
 function drawGame() {
   const p = pitcher(), hit = batter(), list = thrown(), end = game.end;
@@ -591,8 +850,15 @@ function drawGame() {
   const runners = on.length === 3 ? '만루' : on.length ? `${on.join('·')}루` : '주자 없음';
   $('countLine').textContent = `${game.balls}볼 ${game.strikes}스트라이크 ${outs} · ${runners}`;
   $('scoreLine').textContent = `${game.inning}회${game.half === 'top' ? '초' : '말'} · ${options.teams[game.away.team]} ${game.away.score} : ${game.home.score} ${options.teams[game.home.team]}`;
-  drawPlayer($('pitcherCard'), p, ['투수', handName(p), `오늘 ${(game.before[p.id] || 0) + list.length}구`].filter(Boolean).join(' · '));
-  drawPlayer($('batterCard'), hit, `${batting().next + 1}번 타자 · ${game.stand === 'L' ? '좌타석' : '우타석'}`);
+  // 원정은 왼쪽, 홈은 오른쪽. 공격하는 팀 칸에는 타자, 수비하는 팀 칸에는 투수가 나온다
+  const pitchText = ['투수', handName(p), `오늘 ${(game.before[p.id] || 0) + list.length}구`].filter(Boolean).join(' · ');
+  const batText = `${batting().next + 1}번 타자 · ${game.stand === 'L' ? '좌타석' : '우타석'}`;
+  const top = game.half === 'top';
+  drawPlayer($('awayCard'), top ? hit : p, top ? batText : pitchText);
+  drawPlayer($('homeCard'), top ? p : hit, top ? pitchText : batText);
+  syncRuns();
+  drawLineScore();
+  drawLineups();
 
   for (const box of document.querySelectorAll('#game .seg'))
     for (const b of box.children) b.setAttribute('aria-pressed', game[box.dataset.key] === b.value);
@@ -613,7 +879,7 @@ function drawGame() {
   $('atBatEnd').hidden = !end;
   if (end) {
     const now = `${outs}, ${end.change ? '공수 교대' : runners}, ${options.teams[game.away.team]} ${game.away.score} : ${game.home.score} ${options.teams[game.home.team]}`;
-    $('endText').textContent = end.result ? `${hit.name} ${PA[end.result]} → ${now}. 중계와 다르면 상황에서 고친 뒤 확인하세요.` : `${hit.name} 타격. 결과를 골라 주세요.`;
+    $('endText').textContent = end.result ? `${hit.name} ${PA[end.result]} → ${now}. 중계와 다르면 상황에서 고친 뒤 확인하세요(점수는 '더 자세히 입력').` : `${hit.name} 타격. 결과를 골라 주세요.`;
     $('hitBox').hidden = !end.hit;
     for (const b of $('hits').children) b.setAttribute('aria-pressed', end.result === b.value);
     $('nextBatter').disabled = $('change').disabled = !end.result;
@@ -622,8 +888,7 @@ function drawGame() {
     $('change').classList.toggle('primary', !!end.change);
   }
   $('undo').disabled = !history.length;
-  $('logLabel').textContent = list.length ? `${p.name}의 최근 공 (기록 ${list.length}개)` : '아직 기록한 공이 없습니다.';
-  $('log').replaceChildren(...list.map((t, i) => el('li', {textContent: `${i + 1}. ${options.types[t.type]} ${RESULTS[t.result]}`})).slice(-SHOWN));
+  drawLog(list, hit, p);
 }
 function refresh() {
   drawGame();
@@ -676,10 +941,11 @@ function draw(data, p) {
     bar.style.width = `${v / scale * 100}%`;
     mark.style.left = `calc(${usual[t] / scale * 100}% - 1px)`;
     const diff = (v - usual[t]) * 100;
-    return el('div', {className: i ? 'row' : 'row top', title: `${options.types[t]}: 예측 ${percent(v)}, 평소 ${percent(usual[t])} (${diff >= 0 ? '+' : '−'}${Math.abs(diff).toFixed(1)}%p)`},
-      el('span', {textContent: options.types[t]}), el('div', {className: 'plot'}, bar, mark), el('span', {textContent: percent(v)}), el('span', {textContent: percent(usual[t])}));
+    const up = v >= UP_MIN && v - usual[t] >= UP_GAP && (v >= usual[t] * UP_RATIO || v - usual[t] >= UP_BIG);
+    return el('div', {className: (i ? 'row' : 'row top') + (up ? ' up' : ''), title: `${options.types[t]}: 예측 ${percent(v)}, 평소 ${percent(usual[t])} (${diff >= 0 ? '+' : '−'}${Math.abs(diff).toFixed(1)}%p)`},
+      el('span', {textContent: options.types[t] + (up ? ' ↑' : '')}), el('div', {className: 'plot'}, bar, mark), el('span', {textContent: percent(v)}), el('span', {textContent: percent(usual[t])}));
   }));
-  $('legend').replaceChildren(el('span', {className: 'key'}), `평소: ${options.season}년에 이 투수가 던진 비율`);
+  $('legend').replaceChildren(el('span', {className: 'key'}), `평소: ${options.season}년에 이 투수가 던진 비율 · ↑ 평소보다 높음`);
 }
 
 // ---------------------------------------------------------------- 시작
@@ -697,7 +963,7 @@ async function start() {
     return;
   }
   for (const p of [...options.batters, ...options.pitchers]) players[p.id] = {...players[p.id], ...p};
-  $('about').textContent = `${options.trained_to}까지의 기록으로 학습했습니다. 2026년 평가에서 가장 유력한 구종이 맞은 비율은 투수 평균 52%, 상위 두 구종 안에 든 비율은 81%였습니다.`;
+  $('about').textContent = `${options.trained_to}까지의 기록으로 학습했습니다. 2026년 평가에서 가장 유력한 구종이 맞은 비율은 투수 평균 51%, 상위 두 구종 안에 든 비율은 81%였습니다.`;
   $('noRecord').textContent = `${options.season}년 기록이 있는 선수만 고를 수 있습니다. 기록이 없는 선수는 예측할 근거가 없어 목록에 없습니다. 팀은 마지막으로 뛴 경기 기준입니다.`;
 
   for (const row of document.querySelectorAll('.lamps')) {
@@ -722,8 +988,7 @@ async function start() {
   }
   fill($('inning'), Array.from({length: LAST_INNING}, (_, i) => [i + 1, `${i + 1}회`]));
   fill($('prevPa'), Object.entries(PA));
-  for (const id of ['order', 'fromAwayNext', 'fromHomeNext']) fill($(id), Array.from({length: 9}, (_, i) => [i, `${i + 1}번`]));
-  fill($('fromInning'), Array.from({length: LAST_INNING}, (_, i) => [i + 1, `${i + 1}회`]));
+  fill($('order'), Array.from({length: 9}, (_, i) => [i, `${i + 1}번`]));
   $('hits').append(...HIT.map(k => el('button', {type: 'button', value: k, textContent: PA[k], onclick: () => { finish(k); refresh(); }})));
   $('bases').append(...[1, 2, 3].map(n => el('button', {type: 'button',
     onclick: () => { game.bases[n - 1] = !game.bases[n - 1]; refresh(); }}, el('span', {textContent: `${n}루`}))));
