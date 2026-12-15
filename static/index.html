@@ -142,6 +142,41 @@ dialog::backdrop { background: rgb(17 22 18 / .6); }
 dialog h2 { font-size: 18px; font-weight: 800; }
 dialog label { margin-top: 16px; }
 .play { grid-template-areas: "result record" "board record"; }
+/* 경기 화면 (전광판): [원정 타순][가운데][홈 타순]. 지금 던지는 투수와 지금 타자 칸에 색을 넣는다 */
+#game:not([hidden]) { display: grid; grid-template-columns: 220px minmax(0, 1fr) 220px; gap: 16px; align-items: start; }
+.playing main { max-width: 1480px; }
+.center { min-width: 0; }
+.teamcol > h2 { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.teamcol h2 img, .teamcol h2 .logoText { width: 30px; height: 30px; object-fit: contain; font-size: 12px; }
+.order-list { display: grid; gap: 4px; margin: 0; padding: 10px; list-style: none; }
+.order-list li { display: grid; grid-template-columns: 22px 30px minmax(0, 1fr); align-items: center; gap: 8px; min-height: 44px; padding: 3px 8px; border: 1px solid transparent; border-radius: 8px; }
+.order-list li > b { color: var(--light-2); font-size: 13px; text-align: center; }
+.order-list .photo { width: 30px; height: 38px; border-color: var(--dark-line); border-radius: 5px; font-size: 13px; }
+.order-list span { overflow: hidden; font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
+.order-list small { display: block; color: var(--light-2); font-size: 11px; }
+.order-list li.pitch { margin-top: 6px; border-top-color: var(--dark-line); border-radius: 0 0 8px 8px; padding-top: 8px; }
+.order-list li.now { border-color: var(--lime); background: var(--lime); color: var(--ink); }
+.order-list li.now > b, .order-list li.now small { color: var(--ink); }
+.order-list li.now span { font-weight: 800; }
+.duel { align-items: center; }
+.versus { color: var(--light-2); font-size: 15px; font-weight: 900; }
+.linewrap { overflow-x: auto; }
+.linescore { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; text-align: center; }
+.linescore th, .linescore td { min-width: 26px; padding: 5px 2px; border: 1px solid var(--dark-line); font-size: 14px; }
+.linescore thead th { color: var(--light-2); font-size: 12px; font-weight: 700; }
+.linescore tbody th { padding: 5px 8px; text-align: left; white-space: nowrap; }
+.linescore td.r { color: var(--lime); font-weight: 900; }
+.linescore td.live { background: var(--well); color: var(--strike); font-weight: 800; }
+.scoreboard { display: grid; gap: 12px; }
+@media (min-width: 1001px) {
+  .duel { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+  .duel #homeCard { flex-direction: row-reverse; text-align: right; }
+  .matchup .photo { width: 60px; height: 75px; font-size: 22px; }
+  .matchup .profile strong { font-size: 18px; }
+  .versus { font-size: 22px; }
+  .play { grid-template-areas: "result record" "board board"; }
+  .scoreboard { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+}
 
 /* 전광판 */
 .board { display: grid; grid-template-columns: minmax(0, 1fr) 170px; align-items: center; gap: 12px; padding: 12px 18px; border: 1px solid var(--dark-line); border-radius: 12px; background: var(--dark); }
@@ -204,6 +239,8 @@ summary { width: fit-content; cursor: pointer; color: var(--light-2); }
   .switch button, .dark .switch button:not([aria-pressed=true]), .switch button:not([aria-pressed=true]) { min-height: 28px; padding: 0 7px; }
   .order h2 .sub { display: none; }
   .play { grid-template-areas: "result" "record" "board"; }
+  #game:not([hidden]) { display: block; }
+  .teamcol, .versus { display: none; }
   .matchup { grid-template-columns: minmax(0, 1fr) auto; padding: 14px 16px; }
   .duel { grid-row: 2; grid-column: 1 / -1; }
 }
@@ -278,9 +315,11 @@ summary { width: fit-content; cursor: pointer; color: var(--light-2); }
 
   <!-- 경기 -->
   <div id="game" hidden>
+    <section class="panel dark teamcol" id="awayCol" aria-label="원정팀 타순"></section>
+    <div class="center">
     <section class="panel dark matchup" aria-label="현재 대결">
-      <div><p class="score" id="scoreLine"></p><p class="sub" id="countLine"></p></div>
-      <div class="duel"><div class="profile" id="pitcherCard"></div><div class="profile" id="batterCard"></div></div>
+      <div class="scorebox"><p class="score" id="scoreLine"></p><p class="sub" id="countLine"></p></div>
+      <div class="duel"><div class="profile" id="awayCard"></div><b class="versus" aria-hidden="true">VS</b><div class="profile" id="homeCard"></div></div>
       <div class="tools"><button type="button" id="swap">선수 교체</button><button type="button" id="newGame">새 경기</button></div>
     </section>
     <div class="layout play">
@@ -322,6 +361,8 @@ summary { width: fit-content; cursor: pointer; color: var(--light-2); }
       <section class="panel dark" style="grid-area: board">
         <h2>상황</h2>
         <div class="inner">
+          <div class="scoreboard">
+          <div class="linewrap"><table class="linescore" id="linescore" aria-label="이닝별 점수"></table></div>
           <div class="board">
             <div>
               <div class="lamps" data-key="balls" data-name="볼" data-max="3" role="group" aria-label="볼" style="--lamp: var(--ball)"><b aria-hidden="true">B</b></div>
@@ -329,6 +370,7 @@ summary { width: fit-content; cursor: pointer; color: var(--light-2); }
               <div class="lamps" data-key="outs" data-name="아웃" data-max="2" role="group" aria-label="아웃" style="--lamp: var(--out)"><b aria-hidden="true">O</b></div>
             </div>
             <div class="bases" id="bases" role="group" aria-label="주자"></div>
+          </div>
           </div>
           <p class="sub" style="margin-top:10px">중계와 다르면 램프와 베이스를 눌러 바꿉니다. 켜진 마지막 램프를 다시 누르면 꺼집니다.</p>
           <div class="fields">
@@ -353,6 +395,8 @@ summary { width: fit-content; cursor: pointer; color: var(--light-2); }
         </div>
       </section>
     </div>
+    </div>
+    <section class="panel dark teamcol" id="homeCol" aria-label="홈팀 타순"></section>
   </div>
   <footer class="sub about">
     <p id="about">선수 목록을 불러오는 중입니다.</p>
@@ -714,6 +758,49 @@ function load() {
 }
 
 // ---------------------------------------------------------------- 경기 화면 그리기
+// 이닝별 득점. 점수가 바뀌면 그 차이를 지금 공격 중인(또는 마지막으로 공격한) 이닝에 더한다.
+function syncRuns() {
+  game.runs ||= {away: [], home: []};
+  for (const side of Object.keys(SIDES)) {
+    const runs = game.runs[side];
+    const total = runs.reduce((a, b) => a + (b || 0), 0);
+    let diff = game[side].score - total;
+    if (!diff) continue;
+    const last = side === 'away' ? game.inning - 1 : game.half === 'bot' ? game.inning - 1 : game.inning - 2;
+    for (let i = Math.max(0, last); diff && i >= 0; i--) {  // 줄일 때는 최근 이닝부터 뺀다
+      const now = runs[i] || 0, next = Math.max(0, now + diff);
+      runs[i] = next; diff -= next - now;
+      if (diff > 0) break;
+    }
+  }
+}
+function drawLineScore() {
+  const n = Math.max(11, game.inning), name = side => options.teams[game[side].team];
+  const head = el('tr', {}, el('th', {textContent: ''}), ...Array.from({length: n}, (_, i) => el('th', {textContent: i + 1})), el('th', {textContent: 'R'}));
+  const row = side => el('tr', {}, el('th', {textContent: name(side)}), ...Array.from({length: n}, (_, i) => {
+    const played = i + 1 < game.inning || (i + 1 === game.inning && (side === 'away' || game.half === 'bot'));
+    const live = i + 1 === game.inning && (side === 'away') === (game.half === 'top');
+    return el('td', {className: live ? 'live' : '', textContent: played ? game.runs[side][i] || 0 : ''});
+  }), el('td', {className: 'r', textContent: game[side].score}));
+  $('linescore').replaceChildren(el('thead', {}, head), el('tbody', {}, row('away'), row('home')));
+}
+function drawLineups() {
+  const bat = game.half === 'top' ? 'away' : 'home';
+  for (const side of Object.keys(SIDES)) {
+    const g = game[side], col = $(`${side}Col`);
+    const key = JSON.stringify([g.team, g.batters, g.pitcher, bat, g.next]);
+    if (col.dataset.key === key) continue;  // 바뀌었을 때만 다시 그린다
+    col.dataset.key = key;
+    const item = (num, id, now, pitch) => {
+      const p = players[id];
+      return el('li', {className: [pitch && 'pitch', now && 'now'].filter(Boolean).join(' ')}, el('b', {textContent: num}), photo(p),
+        el('span', {}, p.name, el('small', {textContent: pitch ? ['투수', handName(p)].filter(Boolean).join(' · ') : {L: '좌타', R: '우타'}[p.stand] || ''})));
+    };
+    col.replaceChildren(el('h2', {}, el('span', {textContent: side === 'away' ? 'AWAY' : 'HOME'}), logo(g.team)),
+      el('ol', {className: 'order-list'}, ...g.batters.map((id, i) => item(i + 1, id, side === bat && g.next === i, false)),
+        item('P', g.pitcher, side !== bat, true)));
+  }
+}
 function drawPlayer(card, player, detail) {
   if (card.dataset.id === player.id + detail) return;  // 바뀌었을 때만 다시 그린다
   card.dataset.id = player.id + detail;
@@ -726,8 +813,15 @@ function drawGame() {
   const runners = on.length === 3 ? '만루' : on.length ? `${on.join('·')}루` : '주자 없음';
   $('countLine').textContent = `${game.balls}볼 ${game.strikes}스트라이크 ${outs} · ${runners}`;
   $('scoreLine').textContent = `${game.inning}회${game.half === 'top' ? '초' : '말'} · ${options.teams[game.away.team]} ${game.away.score} : ${game.home.score} ${options.teams[game.home.team]}`;
-  drawPlayer($('pitcherCard'), p, ['투수', handName(p), `오늘 ${(game.before[p.id] || 0) + list.length}구`].filter(Boolean).join(' · '));
-  drawPlayer($('batterCard'), hit, `${batting().next + 1}번 타자 · ${game.stand === 'L' ? '좌타석' : '우타석'}`);
+  // 원정은 왼쪽, 홈은 오른쪽. 공격하는 팀 칸에는 타자, 수비하는 팀 칸에는 투수가 나온다
+  const pitchText = ['투수', handName(p), `오늘 ${(game.before[p.id] || 0) + list.length}구`].filter(Boolean).join(' · ');
+  const batText = `${batting().next + 1}번 타자 · ${game.stand === 'L' ? '좌타석' : '우타석'}`;
+  const top = game.half === 'top';
+  drawPlayer($('awayCard'), top ? hit : p, top ? batText : pitchText);
+  drawPlayer($('homeCard'), top ? p : hit, top ? pitchText : batText);
+  syncRuns();
+  drawLineScore();
+  drawLineups();
 
   for (const box of document.querySelectorAll('#game .seg'))
     for (const b of box.children) b.setAttribute('aria-pressed', game[box.dataset.key] === b.value);
