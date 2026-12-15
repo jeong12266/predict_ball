@@ -219,9 +219,17 @@ summary { width: fit-content; cursor: pointer; color: var(--light-2); }
 /* 던진 공 기록 */
 .gap { margin-top: 16px; }
 .notice { padding: 12px 14px; border: 1px solid #c9dcb4; border-radius: 8px; background: #f1f9e6; color: #2f4a1f; }
-#log { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
-#log:empty { display: none; }
-#log li { padding: 4px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--soft); font-size: 13px; }
+/* 이번 타석 투구표: 중계 화면의 투구 기록처럼 한 줄에 한 공. 점 색은 B/S 램프와 같다 */
+.loghead { display: flex; justify-content: space-between; gap: 8px; }
+#log { width: 100%; border-collapse: collapse; font-size: 14px; }
+#log td { padding: 6px 4px; border-bottom: 1px solid var(--line); }
+#log td:first-child { width: 34px; color: var(--muted); }
+#log td:last-child { width: 40px; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+#log tr.new td { background: #f3fbe4; color: var(--ink); font-weight: 700; }
+#log .dot { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 50%; background: var(--line); }
+#log .dot.B { background: var(--ball); } #log .dot.S { background: var(--strike); } #log .dot.H { background: #6aa8e8; }
+#prevLog { margin: 10px 0 0; padding-top: 8px; border-top: 1px dashed var(--line); }
+#prevLog:empty { display: none; }
 @media (max-width: 1000px) {
   main { padding: 16px 14px 40px; }
   .topbar div { height: 60px; padding: 0 16px; }
@@ -354,7 +362,8 @@ summary { width: fit-content; cursor: pointer; color: var(--light-2); }
             </div>
           </div>
           <button type="button" class="gap" id="undo">마지막 입력 취소</button>
-          <div class="gap"><span class="label" id="logLabel"></span><ul id="log"></ul></div>
+          <div class="gap"><div class="label loghead"><span id="logLabel"></span><span id="logCount"></span></div>
+            <table id="log" aria-label="이번 타석 투구"></table><p class="sub" id="prevLog"></p></div>
         </div>
       </section>
 
@@ -426,7 +435,7 @@ const SIDES = {away: '원정팀', home: '홈팀'};
 const PARKS = {HH: '대전 한화생명 볼파크', HT: '광주-기아 챔피언스 필드', KT: '수원 KT 위즈 파크', LG: '잠실야구장', LT: '사직야구장',
   NC: '창원 NC 파크', OB: '잠실야구장', SK: '인천 SSG 랜더스필드', SS: '대구 삼성 라이온즈 파크', WO: '고척 스카이돔'};
 const picking = {away: false, home: false};  // 팀을 고른 뒤 다시 펼친 팀 목록
-const LAST_INNING = 15, MAX_SCORE = 50, SHOWN = 10, UNDO = 30, WAIT = 20000, STORE = 'nextpitch-v1';
+const LAST_INNING = 15, MAX_SCORE = 50, UNDO = 30, WAIT = 20000, STORE = 'nextpitch-v1';
 // 평소보다 높아진 구종 표시: 예측이 10% 이상이고, 평소보다 5%p 이상 높으면서 1.5배 이상이거나 10%p 이상 높을 때
 // 10%p 조건은 보조 구종이 흔한 투수(예: 슬라이더 평소 35%)도 표시되게 한다. 1.5배만 쓰면 52.5%가 되어야 한다.
 const UP_MIN = 0.10, UP_RATIO = 1.5, UP_GAP = 0.05, UP_BIG = 0.10;
@@ -658,7 +667,9 @@ function remember() {
 function record(result) {
   if (!type || game.end) return;
   remember();
-  game.thrown[pitcher().id] = [...thrown(), {type, result}];
+  // 투구표에 쓰려고 타자와 이 공 뒤의 볼카운트도 남긴다. 예측 요청에는 구종과 결과만 보낸다.
+  const balls = game.balls + (result === 'B'), strikes = game.strikes + (result === 'T' || result === 'S' || (result === 'F' && game.strikes < 2));
+  game.thrown[pitcher().id] = [...thrown(), {type, result, batter: batter().id, count: `${balls}-${strikes}`}];
   type = null;
   if (result === 'B' && ++game.balls === 4) finish('walk');
   if ((result === 'T' || result === 'S') && ++game.strikes === 3) finish('strikeout');
@@ -807,6 +818,31 @@ function drawPlayer(card, player, detail) {
   card.dataset.id = player.id + detail;
   card.replaceChildren(photo(player), el('div', {}, el('strong', {textContent: player.name}), el('span', {className: 'sub', textContent: detail})));
 }
+// 투수의 기록을 타석 단위로 자른다. 타자가 바뀌는 곳이 타석의 경계다.
+function atBats(list) {
+  const groups = [];
+  for (const t of list) {
+    const last = groups.at(-1);
+    if (last && last.batter === t.batter) last.pitches.push(t); else groups.push({batter: t.batter, pitches: [t]});
+  }
+  return groups;
+}
+function drawLog(list, hit, p) {
+  const groups = atBats(list);
+  const mine = groups.at(-1)?.batter === hit.id;  // 이번 타자가 이미 공을 받았는가
+  const now = mine ? groups.at(-1).pitches : [], before = groups.at(mine ? -2 : -1);
+  $('logLabel').textContent = `${hit.name} 타석 · ${p.name}`;
+  $('logCount').textContent = now.length ? `${now.length}구` : '';
+  const kind = r => r === 'B' || r === 'P' ? 'B' : r === 'H' ? 'H' : 'S';
+  $('log').replaceChildren(...(now.length ? now.map((t, i) => el('tr', {className: i === now.length - 1 ? 'new' : ''},
+    el('td', {textContent: `${i + 1}구`}),
+    el('td', {}, el('span', {className: `dot ${kind(t.result)}`}), options.types[t.type]),
+    el('td', {textContent: RESULTS[t.result]}),
+    el('td', {textContent: t.count || ''}))) : [el('tr', {}, el('td', {colSpan: 4, className: 'sub', textContent: '이번 타석에 기록한 공이 아직 없습니다.'}))]));
+  // 앞 타석은 한 줄로 줄인다. 결과는 그 타자의 마지막 타석 결과다.
+  const who = before && players[before.batter], res = who && game.prevPa[who.id];
+  $('prevLog').textContent = before ? `▸ 앞 타석${who ? ' ' + who.name : ''}: ${before.pitches.map(t => `${options.types[t.type]} ${RESULTS[t.result]}`).join(' · ')}${res && PA[res] ? ' → ' + PA[res] : ''}` : '';
+}
 function drawGame() {
   const p = pitcher(), hit = batter(), list = thrown(), end = game.end;
   const outs = end?.change ? '3아웃' : `${game.outs}아웃`;
@@ -852,8 +888,7 @@ function drawGame() {
     $('change').classList.toggle('primary', !!end.change);
   }
   $('undo').disabled = !history.length;
-  $('logLabel').textContent = list.length ? `${p.name}의 최근 공 (기록 ${list.length}개)` : '아직 기록한 공이 없습니다.';
-  $('log').replaceChildren(...list.map((t, i) => el('li', {textContent: `${i + 1}. ${options.types[t.type]} ${RESULTS[t.result]}`})).slice(-SHOWN));
+  drawLog(list, hit, p);
 }
 function refresh() {
   drawGame();
