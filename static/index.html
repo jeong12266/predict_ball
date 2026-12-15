@@ -373,19 +373,18 @@ summary { width: fit-content; cursor: pointer; color: var(--light-2); }
           </div>
           </div>
           <p class="sub" style="margin-top:10px">중계와 다르면 램프와 베이스를 눌러 바꿉니다. 켜진 마지막 램프를 다시 누르면 꺼집니다.</p>
-          <div class="fields">
-            <div><label for="inning">이닝</label><select id="inning"></select></div>
-            <div><span class="label">초/말</span><div class="seg" data-key="half" data-options="top:초,bot:말"></div></div>
-            <div><label for="awayScore" id="awayScoreLabel"></label><input type="number" id="awayScore" min="0" max="50"></div>
-            <div><label for="homeScore" id="homeScoreLabel"></label><input type="number" id="homeScore" min="0" max="50"></div>
-          </div>
           <div class="wrap gap">
             <button type="button" id="flip">3아웃, 공수 교대 (주루사 등)</button>
             <button type="button" id="intentional">고의4구</button>
           </div>
           <details>
-            <summary>더 자세히 입력</summary>
+            <summary>더 자세히 입력 (경기 중간부터, 점수 고치기)</summary>
+            <p class="sub" style="margin-top:8px">이닝, 초/말, 점수는 입력한 공에 따라 저절로 바뀝니다. 중계를 중간부터 볼 때나 폭투·도루로 점수가 났을 때만 고치세요.</p>
             <div class="fields">
+              <div><label for="inning">이닝</label><select id="inning"></select></div>
+              <div><span class="label">초/말</span><div class="seg" data-key="half" data-options="top:초,bot:말"></div></div>
+              <div><label for="awayScore" id="awayScoreLabel"></label><input type="number" id="awayScore" min="0" max="50"></div>
+              <div><label for="homeScore" id="homeScoreLabel"></label><input type="number" id="homeScore" min="0" max="50"></div>
               <div><span class="label">타석 위치</span><div class="seg" data-key="stand" data-options="L:좌타석,R:우타석"></div></div>
               <div><label for="prevPa">이 타자의 오늘 직전 타석</label><select id="prevPa"></select></div>
               <div><label for="order">지금 타순</label><select id="order"></select></div>
@@ -842,7 +841,7 @@ function drawGame() {
   $('atBatEnd').hidden = !end;
   if (end) {
     const now = `${outs}, ${end.change ? '공수 교대' : runners}, ${options.teams[game.away.team]} ${game.away.score} : ${game.home.score} ${options.teams[game.home.team]}`;
-    $('endText').textContent = end.result ? `${hit.name} ${PA[end.result]} → ${now}. 중계와 다르면 상황에서 고친 뒤 확인하세요.` : `${hit.name} 타격. 결과를 골라 주세요.`;
+    $('endText').textContent = end.result ? `${hit.name} ${PA[end.result]} → ${now}. 중계와 다르면 상황에서 고친 뒤 확인하세요(점수는 '더 자세히 입력').` : `${hit.name} 타격. 결과를 골라 주세요.`;
     $('hitBox').hidden = !end.hit;
     for (const b of $('hits').children) b.setAttribute('aria-pressed', end.result === b.value);
     $('nextBatter').disabled = $('change').disabled = !end.result;
