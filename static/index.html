@@ -674,6 +674,8 @@ function finish(result) {
   Object.assign(game, {balls: 0, strikes: 0, bases: after.bases, outs: Math.min(2, after.outs),
     end: {result, from, hit: game.end?.hit ?? !result, change: after.outs >= 3}});
   batting().score = Math.min(MAX_SCORE, from.score + (after.outs >= 3 ? 0 : after.runs));
+  // 세 번째 아웃이면 확인을 기다리지 않고 바로 공수를 바꾼다. 잘못 넣었으면 '마지막 입력 취소'로 되돌린다.
+  if (result && after.outs >= 3) endAtBat(true);
 }
 // 안타, 병살 등은 2023~2026년 기록에서 가장 흔한 움직임을 따랐다. 실제와 다르면 화면에서 고친다.
 function moveRunners(result, {bases: [first, second, third], outs}) {
