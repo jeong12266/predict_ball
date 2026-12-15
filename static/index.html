@@ -113,10 +113,6 @@ button[aria-pressed=true], button[aria-pressed=true]:hover { border-color: var(-
 .profile strong { display: block; font-size: 19px; font-weight: 800; line-height: 1.35; }
 
 select[aria-invalid=true] { border-color: var(--error); background: #fff0ed; }
-.midgame { max-width: 560px; margin: 20px auto 0; padding: 14px 22px; }
-.midgame details { margin: 0; }
-.midgame summary { color: var(--body); font-weight: 700; }
-.midgame .sub { margin-top: 10px; }
 .start { max-width: 560px; margin: 20px auto 0; text-align: center; }
 .start .sub { margin-top: 10px; }
 .start .error { margin: 0 0 12px; text-align: left; }
@@ -273,20 +269,6 @@ summary { width: fit-content; cursor: pointer; color: var(--light-2); }
     <section class="panel vs" id="vs"></section>
     <div class="layout lineup" id="sides"></div>
     <p class="sub hint" id="placeHint">선수 카드를 끌어다 번호 칸에 놓거나, 카드를 누른 뒤 칸을 누르세요. 칸끼리 끌면 순서가 바뀝니다.</p>
-    <section class="panel midgame">
-      <details id="midgame">
-        <summary>경기 중간부터 시작하기</summary>
-        <p class="sub">아웃, 주자, 볼카운트, 투구 수는 시작한 뒤에 바꿀 수 있습니다.</p>
-        <div class="fields">
-          <div><label for="fromInning">이닝</label><select id="fromInning"></select></div>
-          <div><label for="fromHalf">초/말</label><select id="fromHalf"><option value="top">초 (원정팀 공격)</option><option value="bot">말 (홈팀 공격)</option></select></div>
-          <div><label for="fromAwayScore">원정팀 점수</label><input type="number" id="fromAwayScore" min="0" max="50" value="0"></div>
-          <div><label for="fromHomeScore">홈팀 점수</label><input type="number" id="fromHomeScore" min="0" max="50" value="0"></div>
-          <div><label for="fromAwayNext">원정팀의 다음 타자</label><select id="fromAwayNext"></select></div>
-          <div><label for="fromHomeNext">홈팀의 다음 타자</label><select id="fromHomeNext"></select></div>
-        </div>
-      </details>
-    </section>
     <div class="start">
       <p class="error" id="missing" role="alert"></p>
       <button type="submit" class="primary">경기 시작</button>
@@ -600,9 +582,9 @@ function startGame(event) {
     if (first) $(first).focus();
     return;
   }
-  const side = (s, name) => ({team: s.team, pitcher: s.pitcher, batters: [...s.batters],
-    next: Number($(`from${name}Next`).value), score: whole(`from${name}Score`, MAX_SCORE)});
-  game = {away: side(lineup.away, 'Away'), home: side(lineup.home, 'Home'), inning: Number($('fromInning').value), half: $('fromHalf').value, balls: 0, strikes: 0, outs: 0,
+  // 항상 1회초 0:0에서 시작한다. 중간부터 볼 때는 경기 화면의 '상황'에서 이닝, 점수, 타순을 바꾼다.
+  const side = s => ({team: s.team, pitcher: s.pitcher, batters: [...s.batters], next: 0, score: 0});
+  game = {away: side(lineup.away), home: side(lineup.home), inning: 1, half: 'top', balls: 0, strikes: 0, outs: 0,
     bases: [false, false, false], stand: 'R', thrown: {}, before: {}, prevPa: {}, end: null};
   history = []; type = null;
   setStand();
@@ -876,8 +858,7 @@ async function start() {
   }
   fill($('inning'), Array.from({length: LAST_INNING}, (_, i) => [i + 1, `${i + 1}회`]));
   fill($('prevPa'), Object.entries(PA));
-  for (const id of ['order', 'fromAwayNext', 'fromHomeNext']) fill($(id), Array.from({length: 9}, (_, i) => [i, `${i + 1}번`]));
-  fill($('fromInning'), Array.from({length: LAST_INNING}, (_, i) => [i + 1, `${i + 1}회`]));
+  fill($('order'), Array.from({length: 9}, (_, i) => [i, `${i + 1}번`]));
   $('hits').append(...HIT.map(k => el('button', {type: 'button', value: k, textContent: PA[k], onclick: () => { finish(k); refresh(); }})));
   $('bases').append(...[1, 2, 3].map(n => el('button', {type: 'button',
     onclick: () => { game.bases[n - 1] = !game.bases[n - 1]; refresh(); }}, el('span', {textContent: `${n}루`}))));
